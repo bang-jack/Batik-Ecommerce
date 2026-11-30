@@ -78,7 +78,7 @@
                         <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
                     </svg>
                     <span class="hidden md:inline text-xs font-bold max-w-[95px] truncate"
-                          x-text="currentUser ? currentUser.name.split(' ')[0] : 'Masuk'"></span>
+                        x-text="currentUser ? currentUser.first_name : 'Masuk'"></span>
                     <span x-show="currentUser" x-cloak class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 </button>
 
@@ -536,57 +536,80 @@
                 </button>
             </div>
 
+            @if ($errors->any())
+                <div class="mb-4 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700 space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
+
             <!-- FORM LOGIN -->
-            <form x-show="authTab === 'login'" @submit.prevent="submitLogin()" class="space-y-4">
+            <form x-show="authTab === 'login'" method="POST" action="{{ route('customer.login') }}" class="space-y-4">
+                @csrf
                 <div>
                     <label class="block text-xs font-bold mb-1.5">Alamat Gmail / Email</label>
-                    <input type="email" required x-model="loginForm.email" placeholder="contoh: nama@gmail.com"
+                    <input type="email" name="email" value="{{ old('email') }}" required placeholder="contoh: nama@gmail.com"
                            class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
                 </div>
-                <div>
+               <div>
                     <label class="block text-xs font-bold mb-1.5">Kata Sandi</label>
-                    <input type="password" required x-model="loginForm.password" placeholder="Masukkan kata sandi"
-                           class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
+                    <input type="password" name="password" required placeholder="Masukkan kata sandi"
+                        class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
                 </div>
                 <button type="submit"
                         class="w-full bg-ruang-accent hover:bg-ruang-accentHover text-white font-bold text-sm py-3.5 rounded-xl transition shadow-md">
-                    <span x-text="pendingCheckoutAfterAuth ? 'Masuk & Lanjut Checkout →' : 'Masuk Sekarang →'"></span>
+                    Masuk Sekarang &rarr;
                 </button>
-                <p class="text-center text-xs text-ruang-muted pt-1">
+                {{-- <p class="text-center text-xs text-ruang-muted pt-1">
                     Belum punya akun?
                     <button type="button" @click="authTab = 'register'" class="font-bold text-ruang-accent underline">Daftar sekarang</button>
-                </p>
+                </p> --}}
             </form>
 
-            <!-- FORM DAFTAR AKUN BARU (HANYA 4 INPUT: GMAIL, NAMA, SANDI, KONFIRMASI SANDI) -->
-            <form x-show="authTab === 'register'" @submit.prevent="submitRegister()" class="space-y-4">
+            <!-- FORM DAFTAR AKUN BARU -->
+            <form x-show="authTab === 'register'" method="POST" action="{{ route('customer.register') }}" class="space-y-4">
+                @csrf
                 <div>
                     <label class="block text-xs font-bold mb-1.5">Alamat Gmail *</label>
-                    <input type="email" required x-model="registerForm.email" placeholder="nama@gmail.com"
-                           class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
+                    <input type="email" name="email" value="{{ old('email') }}" required placeholder="nama@gmail.com"
+                        class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
                 </div>
-
                 <div>
-                    <label class="block text-xs font-bold mb-1.5">Nama Lengkap *</label>
-                    <input type="text" required x-model="registerForm.name" placeholder="Masukkan namamu"
-                           class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
+                    <label class="block text-xs font-bold mb-1.5">No HP *</label>
+                    <input type="text" name="phone_number" value="{{ old('phone_number') }}" required placeholder="ex: 085312342134"
+                        class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
                 </div>
-
+                <div>
+                    <label class="block text-xs font-bold mb-1.5">Nama Depan *</label>
+                    <input type="text" name="first_name" value="{{ old('first_name') }}" required placeholder="Masukkan nama depan"
+                        class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1.5">Nama Belakang *</label>
+                    <input type="text" name="last_name" value="{{ old('last_name') }}" required placeholder="Masukkan nama belakang"
+                        class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1.5">Jenis Kelamin *</label>
+                    <select name="gender" required class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm bg-white">
+                        <option value="male" @selected(old('gender') === 'male')>Pria</option>
+                        <option value="female" @selected(old('gender') === 'female')>Wanita</option>
+                    </select>
+                </div>
                 <div>
                     <label class="block text-xs font-bold mb-1.5">Kata Sandi *</label>
-                    <input type="password" required minlength="6" x-model="registerForm.password" placeholder="Minimal 6 karakter"
-                           class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
+                    <input type="password" name="password" required minlength="6" placeholder="Minimal 6 karakter"
+                        class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
                 </div>
-
                 <div>
                     <label class="block text-xs font-bold mb-1.5">Konfirmasi Kata Sandi *</label>
-                    <input type="password" required minlength="6" x-model="registerForm.passwordConfirmation" placeholder="Ulangi kata sandi"
-                           class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
+                    <input type="password" name="password_confirmation" required minlength="6" placeholder="Ulangi kata sandi"
+                        class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
                 </div>
-
                 <button type="submit"
                         class="w-full bg-ruang-accent hover:bg-ruang-accentHover text-white font-bold text-sm py-3.5 rounded-xl transition shadow-md">
-                    <span x-text="pendingCheckoutAfterAuth ? 'Daftar & Lanjut Checkout →' : 'Daftar Akun →'"></span>
+                    Daftar Akun &rarr;
                 </button>
             </form>
         </div>
@@ -632,10 +655,13 @@
                         class="w-full bg-ruang-dark text-white font-bold text-xs py-3.5 rounded-xl hover:bg-ruang-accent transition">
                     Buka Tas Belanja (<span x-text="bagCount"></span>)
                 </button>
-                <button @click="logoutUser()"
-                        class="w-full bg-red-50 text-red-600 border border-red-200 font-bold text-xs py-3 rounded-xl hover:bg-red-100 transition">
-                    Keluar dari Akun
-                </button>
+                <form method="POST" action="{{ route('customer.logout') }}">
+                    @csrf
+                    <button type="submit"
+                            class="w-full bg-red-50 text-red-600 border border-red-200 font-bold text-xs py-3 rounded-xl hover:bg-red-100 transition">
+                        Keluar dari Akun
+                    </button>
+                </form>
             </div>
         </div>
     </div>
@@ -1130,9 +1156,9 @@
             wishlist: [],
 
             // State Akun Pengguna & Checkout
-            currentUser: null,
+            currentUser: @json(Auth::guard('customer')->user()?->only(['id', 'first_name', 'last_name', 'email', 'phone_number'])),
             registeredUsers: [],
-            authModalOpen: false,
+            authModalOpen: {{ $errors->any() ? 'true' : 'false' }},
             authTab: 'login',
             userDrawerOpen: false,
             checkoutModalOpen: false,
@@ -1181,12 +1207,6 @@
                 try {
                     const savedWishlist = JSON.parse(localStorage.getItem('ruang_wishlist') || '[]');
                     this.wishlist = Array.isArray(savedWishlist) ? savedWishlist : [];
-
-                    const savedUsers = JSON.parse(localStorage.getItem('ruang_users') || '[]');
-                    this.registeredUsers = Array.isArray(savedUsers) ? savedUsers : [];
-
-                    const activeUser = JSON.parse(localStorage.getItem('ruang_current_user') || 'null');
-                    this.currentUser = activeUser;
 
                     const savedOrders = JSON.parse(localStorage.getItem('ruang_orders') || '[]');
                     this.orderHistory = Array.isArray(savedOrders) ? savedOrders : [];
@@ -1243,69 +1263,6 @@
                     this.authTab = 'login';
                     this.authModalOpen = true;
                 }
-            },
-            submitRegister() {
-                const emailNorm = this.registerForm.email.trim().toLowerCase();
-
-                if (this.registerForm.password !== this.registerForm.passwordConfirmation) {
-                    this.triggerToast('Konfirmasi kata sandi tidak cocok.', 'danger');
-                    return;
-                }
-
-                if (this.registeredUsers.some(u => u.email.toLowerCase() === emailNorm)) {
-                    this.triggerToast('Alamat Gmail ini sudah terdaftar. Silakan masuk.', 'danger');
-                    this.authTab = 'login';
-                    this.loginForm.email = this.registerForm.email;
-                    return;
-                }
-
-                const newUser = {
-                    email: this.registerForm.email.trim(),
-                    name: this.registerForm.name.trim(),
-                    password: this.registerForm.password
-                };
-
-                this.registeredUsers.push(newUser);
-                this.currentUser = newUser;
-                localStorage.setItem('ruang_users', JSON.stringify(this.registeredUsers));
-                localStorage.setItem('ruang_current_user', JSON.stringify(newUser));
-
-                this.registerForm = { email: '', name: '', password: '', passwordConfirmation: '' };
-                this.authModalOpen = false;
-                this.triggerToast(`Selamat datang di RUANG., ${newUser.name}!`);
-
-                if (this.pendingCheckoutAfterAuth) {
-                    this.pendingCheckoutAfterAuth = false;
-                    this.checkoutModalOpen = true;
-                }
-            },
-            submitLogin() {
-                const emailNorm = this.loginForm.email.trim().toLowerCase();
-                const found = this.registeredUsers.find(
-                    u => u.email.toLowerCase() === emailNorm && u.password === this.loginForm.password
-                );
-
-                if (!found) {
-                    this.triggerToast('Gmail atau kata sandi belum cocok. Silakan daftar jika belum punya akun.', 'danger');
-                    return;
-                }
-
-                this.currentUser = found;
-                localStorage.setItem('ruang_current_user', JSON.stringify(found));
-                this.loginForm = { email: '', password: '' };
-                this.authModalOpen = false;
-                this.triggerToast(`Berhasil masuk sebagai ${found.name}.`);
-
-                if (this.pendingCheckoutAfterAuth) {
-                    this.pendingCheckoutAfterAuth = false;
-                    this.checkoutModalOpen = true;
-                }
-            },
-            logoutUser() {
-                this.currentUser = null;
-                this.userDrawerOpen = false;
-                localStorage.removeItem('ruang_current_user');
-                this.triggerToast('Kamu telah keluar dari akun.', 'danger');
             },
             proceedToCheckout() {
                 if (this.bag.length === 0) return;
