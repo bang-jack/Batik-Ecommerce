@@ -1156,7 +1156,7 @@
             wishlist: [],
 
             // State Akun Pengguna & Checkout
-            currentUser: @json(Auth::guard('customer')->user()?->only(['id', 'first_name', 'last_name', 'email', 'phone_number'])),
+            currentUser: @json($currentCustomer),
             registeredUsers: [],
             authModalOpen: {{ $errors->any() ? 'true' : 'false' }},
             authTab: 'login',
