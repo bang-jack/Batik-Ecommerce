@@ -129,6 +129,7 @@
     </header>
 
     <!-- HERO SECTION (AUTO SLIDESHOW PER 3.5 DETIK) -->
+
     <section id="beranda"
              @mouseenter="stopSlideshow()"
              @mouseleave="startSlideshow()"
@@ -545,26 +546,126 @@
             @endif
 
             <!-- FORM LOGIN -->
-            <form x-show="authTab === 'login'" method="POST" action="{{ route('customer.login') }}" class="space-y-4">
+            <form x-show="authTab === 'login'"
+                method="POST"
+                action="{{ route('customer.login') }}"
+                class="space-y-5">
+
                 @csrf
-                <div>
-                    <label class="block text-xs font-bold mb-1.5">Alamat Gmail / Email</label>
-                    <input type="email" name="email" value="{{ old('email') }}" required placeholder="contoh: nama@gmail.com"
-                           class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
+
+                {{-- Header --}}
+                <div class="text-center space-y-2 mb-6">
+                    <h2 class="text-2xl font-semibold text-gray-900 tracking-tight">
+                        Selamat Datang
+                    </h2>
+                    <p class="text-sm text-gray-500">
+                        Masuk untuk melanjutkan ke akun Anda
+                    </p>
                 </div>
-               <div>
-                    <label class="block text-xs font-bold mb-1.5">Kata Sandi</label>
-                    <input type="password" name="password" required placeholder="Masukkan kata sandi"
-                        class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm outline-none focus:border-ruang-accent">
+
+                {{-- Email --}}
+                <div class="space-y-2">
+                    <label for="login-email"
+                        class="block text-sm font-medium text-gray-700">
+                        Alamat Email
+                    </label>
+
+                    <input
+                        id="login-email"
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        required
+                        autocomplete="email"
+                        placeholder="nama@gmail.com"
+                        class="w-full px-4 py-3 text-sm text-gray-900
+                            bg-white border border-gray-300 rounded-lg
+                            outline-none transition-all
+                            placeholder:text-gray-400
+                            hover:border-gray-400
+                            focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
                 </div>
-                <button type="submit"
-                        class="w-full bg-ruang-accent hover:bg-ruang-accentHover text-white font-bold text-sm py-3.5 rounded-xl transition shadow-md">
-                    Masuk Sekarang &rarr;
+
+                {{-- Password --}}
+                <div class="space-y-2">
+                    <label for="login-password"
+                        class="block text-sm font-medium text-gray-700">
+                        Kata Sandi
+                    </label>
+
+                    <input
+                        id="login-password"
+                        type="password"
+                        name="password"
+                        required
+                        autocomplete="current-password"
+                        placeholder="Masukkan kata sandi"
+                        class="w-full px-4 py-3 text-sm text-gray-900
+                            bg-white border border-gray-300 rounded-lg
+                            outline-none transition-all
+                            placeholder:text-gray-400
+                            hover:border-gray-400
+                            focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+                </div>
+
+                {{-- Login Button --}}
+                <button
+                    type="submit"
+                    class="w-full flex items-center justify-center
+                        bg-ruang-accent hover:bg-ruang-accentHover
+                        text-white font-medium text-sm
+                        py-3 rounded-full transition-all
+                        shadow-sm hover:shadow-md">
+                    Masuk
                 </button>
-                {{-- <p class="text-center text-xs text-ruang-muted pt-1">
-                    Belum punya akun?
-                    <button type="button" @click="authTab = 'register'" class="font-bold text-ruang-accent underline">Daftar sekarang</button>
-                </p> --}}
+
+                {{-- Divider --}}
+                <div class="relative flex items-center py-2">
+                    <div class="flex-grow border-t border-gray-200"></div>
+                    <span class="px-4 text-xs text-gray-500 bg-white">
+                        ATAU
+                    </span>
+                    <div class="flex-grow border-t border-gray-200"></div>
+                </div>
+
+                {{-- Google Login --}}
+                <a href="{{ route('auth') }}"
+                class="w-full flex items-center justify-center gap-3
+                        bg-white border border-gray-300
+                        hover:bg-gray-50 hover:border-gray-400
+                        text-gray-700 font-medium text-sm
+                        py-3 rounded-full transition-all
+                        shadow-sm hover:shadow">
+
+                    {{-- Official Google Icon --}}
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 48 48">
+
+                        <path fill="#4285F4"
+                            d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4 6v5h6.5c3.8-3.5 6.1-8.6 6.1-14.7z"/>
+
+                        <path fill="#34A853"
+                            d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.5-5c-1.8 1.2-4.1 1.9-7 1.9-5.3 0-9.8-3.6-11.4-8.4H5.9v5.2C9.3 39.5 16 44 24 44z"/>
+
+                        <path fill="#FBBC05"
+                            d="M12.6 27.7c-.4-1.2-.7-2.4-.7-3.7s.2-2.5.7-3.7v-5.2H5.9C4.5 17.9 3.7 21 3.7 24s.8 6.1 2.2 8.9l6.7-5.2z"/>
+
+                        <path fill="#EA4335"
+                            d="M24 11.6c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.6 29.5 4 24 4 16 4 9.3 8.5 5.9 15.1l6.7 5.2c1.6-4.8 6.1-8.7 11.4-8.7z"/>
+                    </svg>
+
+                    <span>Masuk dengan Google</span>
+                </a>
+
+                {{-- Footer --}}
+                <p class="text-center text-xs text-gray-500 pt-2">
+                    Dengan masuk, Anda menyetujui ketentuan penggunaan layanan kami.
+                </p>
+
             </form>
 
             <!-- FORM DAFTAR AKUN BARU -->
