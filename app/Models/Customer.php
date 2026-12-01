@@ -12,7 +12,7 @@ class Customer extends Authenticatable
     protected $fillable = [
         'first_name', 'last_name', 'email', 'phone_number',
         'gender', 'address', 'password', 'attr',
-        'is_active'
+        'is_active', 'gauth_id', 'gauth_type'
     ];
 
     protected $hidden = ['password'];
