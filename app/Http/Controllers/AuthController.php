@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
@@ -49,6 +52,100 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route('index'));
+    }
+
+    public function redirectToProvider()
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    public function handleProviderCallback()
+    {
+        try{
+            $googleUser = Socialite::driver('google')->user();
+
+            Log::info('Google OAuth callback received', [
+                'google_id' => $googleUser->getId(),
+                'email' => $googleUser->getEmail(),
+                'name' => $googleUser->getName(),
+            ]);
+
+            // 2. Find customer using Google ID
+            $customer = Customer::where(
+                'gauth_id',
+                $googleUser->getId()
+            )->first();
+
+            // 3. If Google ID is not linked, check email
+            if (!$customer) {
+
+                $email = $googleUser->getEmail();
+
+                if (!$email) {
+                    throw new \RuntimeException(
+                        'Google account did not provide an email address.'
+                    );
+                }
+
+                $customer = Customer::where('email', $email)->first();
+
+                if ($customer) {
+                    // Link existing customer with Google account
+                    if ($customer->gauth_id &&
+                        $customer->gauth_id !== $googleUser->getId()) {
+                        throw new \RuntimeException(
+                            'This email is already linked to another Google account.'
+                        );
+                    }
+
+                    $customer->update([
+                        'gauth_id' => $googleUser->getId(),
+                    ]);
+
+                } else {
+                    // 4. Create a new customer
+                    $nameParts = preg_split(
+                        '/\s+/u',
+                        trim($googleUser->getName() ?? ''),
+                        2
+                    );
+
+                    $customer = Customer::create([
+                        'first_name' => $nameParts[0] ?: 'Customer',
+                        'last_name' => $nameParts[1] ?? null,
+                        'email' => $email,
+                        'gauth_id' => $googleUser->getId(),
+                    ]);
+                }
+            }
+
+            // 5. Authenticate customer
+            Auth::guard('customer')->login($customer);
+
+            // Regenerate session after authentication
+            request()->session()->regenerate();
+
+            Log::info('Google authentication successful', [
+                'customer_id' => $customer->id,
+            ]);
+
+            // 6. Redirect after successful login
+            return redirect()->intended(route('index'));
+
+
+        }catch(\Throwable $e){
+            // Log the actual error for debugging
+            Log::error('Google authentication failed', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            return redirect()
+                ->route('index')
+                ->with('error', 'Google authentication failed.');
+
+        }
     }
 
     public function logout(Request $request): RedirectResponse

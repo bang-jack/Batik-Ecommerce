@@ -11,6 +11,8 @@ Route::get('/', [PagesController::class, 'index'])->name('index');
 
 Route::middleware('guest:customer')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('customer.login');
+    Route::get('auth', [AuthController::class, 'redirectToProvider'])->name('auth');
+    Route::get('auth/google', [AuthController::class,'handleProviderCallback'])->name('auth.google');
     Route::post('/register', [AuthController::class, 'register'])->name('customer.register');
 });
 
