@@ -77,6 +77,7 @@ class CustomerOrderController extends Controller
             $shippingCost = $subtotal >= 750000 ? 0 : 20000;
             $order = Order::create([
                 'order_number' => 'ORD-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
+                'customer_id' => $customer->id,
                 'customer_name' => trim($customer->first_name.' '.$customer->last_name),
                 'customer_email' => $customer->email,
                 'customer_phone' => $validated['shipping']['phone'],

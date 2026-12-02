@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
+use App\Models\Banner;
 use App\Models\Product;
+use App\Models\Testimonial;
 
 class StoreController extends Controller
 {
@@ -43,6 +46,24 @@ class StoreController extends Controller
                 'image' => asset('image/5.webp'),
             ],
         ];
+
+        $banners = Banner::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
+        if ($banners->isNotEmpty()) {
+            $heroSlides = $banners->values()->map(static fn (Banner $banner, int $index): array => [
+                'eyebrow' => $banner->eyebrow ?: 'KOLEKSI RUANG.',
+                'title' => $banner->title,
+                'description' => $banner->description ?: '',
+                'cta' => $banner->cta_label ?: 'Jelajahi koleksi',
+                'url' => $banner->link_url ?: '#katalog-produk',
+                'badge' => 'KAMPANYE PILIHAN',
+                'vol' => 'VOL. '.str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
+                'product_label' => 'PILIHAN UTAMA MINGGU INI',
+                'product_name' => $banner->title,
+                'image' => $banner->image_url,
+            ])->all();
+        } else {
+            $heroSlides = array_map(static fn (array $slide): array => $slide + ['url' => '#katalog-produk'], $heroSlides);
+        }
 
         $products = Product::with('category')
             ->where('is_active', true)
@@ -105,6 +126,14 @@ class StoreController extends Controller
             ],
         ];
 
-        return view('store.index', compact('heroSlides', 'products', 'sizeChart', 'motifs'));
+        $articles = Article::where('is_published', true)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now())
+            ->latest('published_at')
+            ->limit(3)
+            ->get();
+        $testimonials = Testimonial::where('is_approved', true)->latest()->limit(6)->get();
+
+        return view('store.index', compact('heroSlides', 'products', 'sizeChart', 'motifs', 'articles', 'testimonials'));
     }
 }

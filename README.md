@@ -70,6 +70,8 @@ php artisan storage:link
 php artisan serve
 ```
 
-The seeder adds the initial categories and sample products shown in the customer catalog. Products created in `/admin/products` are shown in the catalog when marked active. `storage:link` makes uploaded product images available to the storefront.
+The seeder adds the initial categories and sample products shown in the customer catalog. Products created in `/admin/products` are shown in the catalog when marked active. Admins can manage published articles at `/admin/articles`, homepage banners at `/admin/banners`, customers and their order history at `/admin/customers`, and customer feedback at `/admin/testimonials`. Order status and shipping receipts are managed from `/admin/orders`.
+
+Signed-in customers can edit profile and delivery-address details at `/akun/profil`, submit feedback for approval, and view order history and tracking details at `/akun/pesanan`. `storage:link` makes uploaded product, article, and banner images available to the storefront.
 
 Admin routes are public by request; restrict network access before deploying this panel to a public server. Customer authentication remains separate.

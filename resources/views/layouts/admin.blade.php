@@ -193,7 +193,7 @@
             </ul>
           </li>
 
-          @php($salesOpen = request()->routeIs('admin.orders.*', 'admin.payments.*'))
+          @php($salesOpen = request()->routeIs('admin.orders.*', 'admin.payments.*', 'admin.customers.*'))
           <li class="nav-item nav-item-has-children">
             <a href="#0" class="{{ $salesOpen ? '' : 'collapsed' }}" data-bs-toggle="collapse" data-bs-target="#admin-sales" aria-controls="admin-sales" aria-expanded="{{ $salesOpen ? 'true' : 'false' }}">
               <span class="icon"><i class="lni lni-cart"></i></span>
@@ -202,6 +202,7 @@
             <ul id="admin-sales" class="collapse dropdown-nav {{ $salesOpen ? 'show' : '' }}">
               <li><a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">Pesanan</a></li>
               <li><a href="{{ route('admin.payments.index') }}" class="{{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">Pembayaran</a></li>
+              <li><a href="{{ route('admin.customers.index') }}" class="{{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">Pelanggan</a></li>
             </ul>
           </li>
 
@@ -217,13 +218,17 @@
             </ul>
           </li>
 
+          @php($contentOpen = request()->routeIs('admin.pages.*', 'admin.articles.*', 'admin.banners.*', 'admin.testimonials.*'))
           <li class="nav-item nav-item-has-children">
-            <a href="#0" class="{{ request()->routeIs('admin.pages.*') ? '' : 'collapsed' }}" data-bs-toggle="collapse" data-bs-target="#admin-pages" aria-controls="admin-pages" aria-expanded="{{ request()->routeIs('admin.pages.*') ? 'true' : 'false' }}">
+            <a href="#0" class="{{ $contentOpen ? '' : 'collapsed' }}" data-bs-toggle="collapse" data-bs-target="#admin-pages" aria-controls="admin-pages" aria-expanded="{{ $contentOpen ? 'true' : 'false' }}">
               <span class="icon"><i class="lni lni-files"></i></span>
               <span class="text">Halaman</span>
             </a>
-            <ul id="admin-pages" class="collapse dropdown-nav {{ request()->routeIs('admin.pages.*') ? 'show' : '' }}">
+            <ul id="admin-pages" class="collapse dropdown-nav {{ $contentOpen ? 'show' : '' }}">
               <li><a href="{{ route('admin.pages.index') }}" class="{{ request()->routeIs('admin.pages.*') ? 'active' : '' }}">Halaman Statis</a></li>
+              <li><a href="{{ route('admin.articles.index') }}" class="{{ request()->routeIs('admin.articles.*') ? 'active' : '' }}">Artikel</a></li>
+              <li><a href="{{ route('admin.banners.index') }}" class="{{ request()->routeIs('admin.banners.*') ? 'active' : '' }}">Banner</a></li>
+              <li><a href="{{ route('admin.testimonials.index') }}" class="{{ request()->routeIs('admin.testimonials.*') ? 'active' : '' }}">Feedback &amp; Testimoni</a></li>
             </ul>
           </li>
 

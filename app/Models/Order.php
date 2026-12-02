@@ -15,6 +15,8 @@ class Order extends Model
         'customer_email',
         'customer_phone',
         'shipping_address',
+        'tracking_number',
+        'shipped_at',
         'status',
         'subtotal',
         'shipping_cost',
@@ -29,6 +31,7 @@ class Order extends Model
             'shipping_cost' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'placed_at' => 'datetime',
+            'shipped_at' => 'datetime',
         ];
     }
 

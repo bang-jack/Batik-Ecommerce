@@ -15,8 +15,10 @@ class PagesController extends Controller
             'id' => $customer->id,
             'first_name' => $customer->first_name,
             'last_name' => $customer->last_name,
+            'name' => trim($customer->first_name.' '.$customer->last_name),
             'email' => $customer->email,
             'phone_number' => $customer->phone_number,
+            'address' => $customer->address,
         ] : null;
 
         $data = $storeView->getData();

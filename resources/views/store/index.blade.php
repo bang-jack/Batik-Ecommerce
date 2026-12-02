@@ -20,7 +20,6 @@
             Lihat Tas &rarr;
         </button>
     </div>
-
     <!-- BACKDROP OPACITY SAAT SEARCH AKTIF -->
     <div x-show="searchOpen" x-cloak
          @click="searchOpen = false"
@@ -149,6 +148,7 @@
 
                 <div class="pt-2 flex flex-wrap gap-3">
                     <a href="#katalog-produk"
+                       x-bind:href="slides[currentSlide].url"
                        class="inline-flex items-center gap-3 bg-ruang-accent hover:bg-ruang-accentHover text-white font-semibold text-sm px-7 py-4 rounded-xl transition shadow-sm">
                         <span x-text="slides[currentSlide].cta"></span>
                         <span>&rarr;</span>
@@ -207,7 +207,7 @@
                             <p class="text-[10px] font-bold tracking-[0.14em] text-ruang-muted uppercase" x-text="slides[currentSlide].product_label"></p>
                             <p class="text-sm font-extrabold tracking-tight mt-0.5" x-text="slides[currentSlide].product_name"></p>
                         </div>
-                        <a href="#katalog-produk" class="w-9 h-9 rounded-full bg-ruang-dark text-white flex items-center justify-center hover:bg-ruang-accent transition">
+                        <a href="#katalog-produk" x-bind:href="slides[currentSlide].url" class="w-9 h-9 rounded-full bg-ruang-dark text-white flex items-center justify-center hover:bg-ruang-accent transition">
                             &rarr;
                         </a>
                     </div>
@@ -446,6 +446,44 @@
             <div class="p-6 rounded-2xl bg-ruang-surface border border-ruang-border"><span class="text-2xl">&#9825;</span><h3 class="font-extrabold mt-4">Belanja terarah</h3><p class="text-xs text-ruang-muted mt-2 leading-relaxed">Gunakan pencarian, filter, panduan ukuran, dan wishlist sebelum menentukan pilihan.</p></div>
         </div>
     </section>
+
+    @if($testimonials->isNotEmpty())
+        <section class="bg-white border-y border-ruang-border py-16">
+            <div class="max-w-[1440px] mx-auto px-6 lg:px-12">
+                <p class="text-xs font-bold tracking-[0.15em] text-ruang-accent uppercase mb-2">CERITA DARI PELANGGAN</p>
+                <h2 class="text-3xl sm:text-4xl font-black tracking-tight mb-8">Dipakai. Disukai. Diceritakan.</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    @foreach($testimonials as $testimonial)
+                        <article class="rounded-2xl bg-ruang-bg border border-ruang-border p-5">
+                            <p class="text-amber-500 tracking-widest" aria-label="Rating {{ $testimonial->rating }} dari 5">{{ str_repeat('★', $testimonial->rating) }}{{ str_repeat('☆', 5 - $testimonial->rating) }}</p>
+                            <p class="text-sm leading-relaxed mt-3">{{ $testimonial->message }}</p>
+                            <p class="text-xs font-extrabold mt-4">{{ $testimonial->customer_name }}</p>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    @if($articles->isNotEmpty())
+        <section id="artikel" class="max-w-[1440px] mx-auto px-6 lg:px-12 py-16">
+            <p class="text-xs font-bold tracking-[0.15em] text-ruang-accent uppercase mb-2">CATATAN RUANG.</p>
+            <h2 class="text-3xl sm:text-4xl font-black tracking-tight mb-8">Cerita &amp; inspirasi</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                @foreach($articles as $article)
+                    <article class="bg-white rounded-2xl border border-ruang-border overflow-hidden">
+                        @if($article->image_path)<img src="{{ asset('storage/'.$article->image_path) }}" alt="{{ $article->title }}" class="w-full h-48 object-cover">@endif
+                        <div class="p-5">
+                            <p class="text-[10px] text-ruang-muted">{{ $article->published_at?->format('d M Y') }}</p>
+                            <h3 class="font-black text-lg mt-2">{{ $article->title }}</h3>
+                            @if($article->excerpt)<p class="text-sm text-ruang-muted mt-2">{{ $article->excerpt }}</p>@endif
+                            <a href="{{ route('articles.show', $article->slug) }}" class="inline-block mt-4 text-sm font-bold text-ruang-accent">Baca artikel &rarr;</a>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     <!-- FOOTER GELAP EDITORIAL -->
     <footer class="bg-ruang-dark text-white mt-auto">
@@ -747,6 +785,8 @@
                             <span class="font-semibold">Total Pesanan Selesai</span>
                             <span class="font-black text-base text-ruang-accent" x-text="orderHistory.length + ' Pesanan'"></span>
                         </div>
+                        <a href="{{ route('customer.profile') }}" class="block rounded-xl border border-ruang-border px-4 py-3 text-xs font-bold hover:border-ruang-accent">Edit profil, alamat &amp; feedback &rarr;</a>
+                        <a href="{{ route('customer.orders.index') }}" class="block rounded-xl border border-ruang-border px-4 py-3 text-xs font-bold hover:border-ruang-accent">Riwayat pesanan &amp; lacak resi &rarr;</a>
                     </div>
                 </div>
             </template>
@@ -1256,9 +1296,9 @@
                 passwordConfirmation: ''
             },
             checkoutShipping: {
-                phone: '',
+                phone: @json($currentCustomer['phone_number'] ?? ''),
                 city: '',
-                address: ''
+                address: @json($currentCustomer['address'] ?? '')
             },
 
             // Filter Kategori Katalog Card
