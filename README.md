@@ -58,3 +58,18 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
 # Batik-Ecommerce
+
+## Admin
+
+The admin panel is available at `/admin` without a login. Configure the database in `.env`, then run:
+
+```bash
+php artisan migrate
+php artisan db:seed
+php artisan storage:link
+php artisan serve
+```
+
+The seeder adds the initial categories and sample products shown in the customer catalog. Products created in `/admin/products` are shown in the catalog when marked active. `storage:link` makes uploaded product images available to the storefront.
+
+Admin routes are public by request; restrict network access before deploying this panel to a public server. Customer authentication remains separate.

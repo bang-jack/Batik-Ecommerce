@@ -858,8 +858,10 @@
                     </div>
 
                     <button type="submit"
+                            :disabled="orderSubmitting"
+                            :class="orderSubmitting ? 'opacity-60 cursor-wait' : ''"
                             class="w-full bg-ruang-accent hover:bg-ruang-accentHover text-white font-bold text-sm py-4 rounded-xl transition shadow-md">
-                        Buat Pesanan Sekarang &rarr;
+                        <span x-text="orderSubmitting ? 'Menyimpan pesanan...' : 'Buat Pesanan Sekarang →'"></span>
                     </button>
                 </form>
             </template>
@@ -1220,30 +1222,9 @@
     function ruangStore() {
         const baseProducts = @json($products);
 
-        // Tambahan 1 produk baru agar tampilan grid 4 kolom penuh dan seimbang
-        const extraProduct = {
-            id: 99,
-            name: 'Blangkon Batik Modang HK',
-            subtitle: 'Blangkon dengan motif batik Modang berwarna sogan',
-            category: 'Aksesori',
-            motif: 'Modang',
-            origin: 'Jawa',
-            price: 365000,
-            image: @json(asset('image/8.jpg')),
-            description: 'Blangkon bermotif batik Modang dengan warna dasar hitam dan aksen sogan.',
-            material: 'Kain batik',
-            fit: 'Model blangkon tradisional',
-            care: 'Cuci terpisah dengan air dingin dan deterjen lembut (lerak). Jemur di tempat teduh.',
-            sizes: ['S', 'M', 'L', 'XL'],
-            tags: ['Aksesori'],
-            colorways: [
-                { name: 'Hitam Sogan', hex: '#262626' }
-            ]
-        };
-
         return {
             slides: @json($heroSlides),
-            allProducts: [...baseProducts, extraProduct],
+            allProducts: baseProducts,
             motifsData: @json($motifs),
             currentSlide: 0,
             slideInterval: null,
@@ -1266,6 +1247,7 @@
             pendingCheckoutAfterAuth: false,
             paymentMethod: 'QRIS',
             orderHistory: [],
+            orderSubmitting: false,
             loginForm: { email: '', password: '' },
             registerForm: {
                 email: '',
@@ -1281,7 +1263,7 @@
 
             // Filter Kategori Katalog Card
             activeCategory: 'Semua Produk',
-            categoryTabs: ['Semua Produk', 'Pakaian', 'Aksesori'],
+            categoryTabs: ['Semua Produk', ...new Set(baseProducts.flatMap(product => product.tags))],
 
             // State Modal Card Pemesanan saat produk diklik
             selectedProduct: null,
@@ -1379,25 +1361,75 @@
 
                 this.checkoutModalOpen = true;
             },
-            completeOrder() {
-                if (!this.currentUser || this.bag.length === 0) return;
+            async completeOrder() {
+                if (!this.currentUser || this.bag.length === 0 || this.orderSubmitting) return;
 
-                const shipping = this.bagSubtotal >= 750000 ? 0 : 20000;
-                const newOrder = {
-                    id: 'RNG-' + Date.now().toString().slice(-6),
-                    date: new Date().toLocaleDateString('id-ID'),
-                    items: [...this.bag],
-                    shipping: { ...this.checkoutShipping },
-                    total: this.bagSubtotal + shipping,
-                    paymentMethod: this.paymentMethod
-                };
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+                if (!csrfToken) {
+                    this.triggerToast('Token keamanan tidak ditemukan. Muat ulang halaman dan coba kembali.', 'danger');
+                    return;
+                }
 
-                this.orderHistory.unshift(newOrder);
-                localStorage.setItem('ruang_orders', JSON.stringify(this.orderHistory));
+                this.orderSubmitting = true;
+                try {
+                    const response = await fetch('{{ route('customer.orders.store') }}', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify({
+                            items: this.bag.map(item => ({
+                                product_id: item.product_id,
+                                quantity: item.qty,
+                                size: item.size,
+                                color: item.color
+                            })),
+                            shipping: this.checkoutShipping,
+                            payment_method: this.paymentMethod
+                        })
+                    });
 
-                this.bag = [];
-                this.checkoutModalOpen = false;
-                this.triggerToast(`Pesanan ${newOrder.id} berhasil dibuat! Konfirmasi dikirim ke ${this.currentUser.email}.`);
+                    let result;
+                    try {
+                        result = await response.json();
+                    } catch (error) {
+                        throw new Error('Respons checkout tidak dapat dibaca. Muat ulang halaman dan coba kembali.');
+                    }
+
+                    if (!response.ok) {
+                        const validationMessage = result.errors
+                            ? Object.values(result.errors).flat()[0]
+                            : null;
+                        throw new Error(validationMessage || result.message || 'Pesanan gagal dibuat.');
+                    }
+
+                    const newOrder = {
+                        id: result.order_number,
+                        date: new Date().toLocaleDateString('id-ID'),
+                        items: [...this.bag],
+                        shipping: { ...this.checkoutShipping },
+                        total: result.total_amount,
+                        paymentMethod: this.paymentMethod
+                    };
+                    this.orderHistory.unshift(newOrder);
+                    try {
+                        localStorage.setItem('ruang_orders', JSON.stringify(this.orderHistory));
+                    } catch (storageError) {
+                        console.warn('Pesanan tersimpan di server, tetapi riwayat lokal tidak dapat diperbarui.', storageError);
+                    }
+
+                    this.bag = [];
+                    this.checkoutModalOpen = false;
+                    this.triggerToast(`Pesanan ${newOrder.id} berhasil dibuat! Konfirmasi dikirim ke ${this.currentUser.email}.`);
+                } catch (error) {
+                    console.error('Checkout gagal:', error);
+                    this.triggerToast(error.message || 'Pesanan gagal dibuat. Coba kembali.', 'danger');
+                } finally {
+                    this.orderSubmitting = false;
+                }
             },
 
             get filteredProducts() {
@@ -1489,6 +1521,7 @@
                     existing.qty++;
                 } else {
                     this.bag.push({
+                        product_id: this.selectedProduct.id,
                         name: addedName,
                         color: addedColor,
                         size: addedSize,
