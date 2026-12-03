@@ -10,7 +10,7 @@ class PagesController extends Controller
     {
         $storeView = app(StoreController::class)->index();
 
-        $customer = Auth::guard('customer')->user();
+        $customer = Auth::guard('web')->user();
         $currentCustomer = $customer ? [
             'id' => $customer->id,
             'first_name' => $customer->first_name,
