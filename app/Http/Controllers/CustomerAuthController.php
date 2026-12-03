@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
-use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,7 +11,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Socialite\Facades\Socialite;
 
-class AuthController extends Controller
+class CustomerAuthController extends Controller
 {
     public function register(Request $request): RedirectResponse
     {
@@ -28,7 +27,7 @@ class AuthController extends Controller
 
         $cus = Customer::create($validated);
 
-        Auth::guard('customer')->login($cus);
+        Auth::guard('web')->login($cus);
 
         request()->session()->regenerate();
 
@@ -43,7 +42,7 @@ class AuthController extends Controller
             'password' => ['required','string']
         ]);
 
-        if (! Auth::guard('customer')->attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::guard('web')->attempt($credentials, $request->boolean('remember'))) {
             return back()
                 ->withErrors(['email' => 'Email atau kata sandi tidak sesuai.'])
                 ->withInput($request->only('email'));
@@ -120,7 +119,7 @@ class AuthController extends Controller
             }
 
             // 5. Authenticate customer
-            Auth::guard('customer')->login($customer);
+            Auth::guard('web')->login($customer);
 
             // Regenerate session after authentication
             request()->session()->regenerate();
@@ -150,7 +149,7 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::guard('customer')->logout();
+        Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

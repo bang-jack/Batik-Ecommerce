@@ -108,7 +108,7 @@ class AdminController extends Controller
         return $this->listing(
             'Admin',
             'Akun yang memiliki akses admin.',
-            User::where('is_admin', true)->latest()->paginate(15),
+            User::where('is_superadmin', true)->latest()->paginate(15),
             [
                 'Nama' => 'name',
                 'Email' => 'email',

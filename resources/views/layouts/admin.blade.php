@@ -304,8 +304,17 @@
                 <a href="{{ route('admin.profile') }}" class="header-profile-box">
                   <div class="header-profile-avatar">BA</div>
                   <div class="header-profile-info d-none d-sm-block">
-                    <h6>Admin Batik</h6>
-                    <span>Administrator</span>
+                    @auth
+                        <h6>{{ auth()->user()->name }}</h6>
+                        <span>
+                            @if (auth()->user()->is_superadmin)
+                                Superadmin
+                            @else
+                                Admin
+                            @endif
+                        </span>
+                    @endauth
+
                   </div>
                 </a>
               </div>
