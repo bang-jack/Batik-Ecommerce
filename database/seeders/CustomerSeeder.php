@@ -26,7 +26,7 @@ class CustomerSeeder extends Seeder
             [
                 'first_name' => 'Roy',
                 'last_name' => 'Mustang',
-                'email' => 'adminstore3@gmail.com',
+                'email' => 'roymus3@gmail.com',
                 'password' => 'mustang123',
             ],
         ];
