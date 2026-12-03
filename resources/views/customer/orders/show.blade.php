@@ -26,6 +26,47 @@
         </section>
         <div class="pt-4 flex justify-between font-black"><span>Total pembayaran</span><span>Rp {{ number_format((float) $order->total_amount, 0, ',', '.') }}</span></div>
         @foreach($order->payments as $payment)<p class="text-xs text-ruang-muted mt-2">Pembayaran: {{ $payment->method }} &middot; {{ ucfirst($payment->status) }}</p>@endforeach
+
+        @if(in_array($order->status, ['shipped', 'delivered', 'completed', 'done'], true))
+          <section class="mt-6 border-t border-ruang-border pt-6">
+            <h2 class="text-lg font-black mb-1">Beri feedback pesanan ini</h2>
+            <p class="text-sm text-ruang-muted mb-4">Pilih jenis feedback dan produk yang ingin dinilai.</p>
+            <form method="POST" action="{{ route('customer.testimonials.store') }}">
+              @csrf
+              <input type="hidden" name="order_id" value="{{ $order->id }}" />
+              <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                <label class="text-xs font-bold">Jenis feedback
+                  <select name="category" class="mt-1 w-full rounded-lg border border-ruang-border px-3 py-3 font-normal">
+                    <option value="" disabled>Pilih jenis feedback</option>
+                    <option value="produk">Produk</option>
+                    <option value="pengiriman">Pengiriman</option>
+                    <option value="umum">Umum</option>
+                  </select>
+                </label>
+                <label class="text-xs font-bold">Produk
+                  <select name="product_id" class="mt-1 w-full rounded-lg border border-ruang-border px-3 py-3 font-normal">
+                    <option value="">Feedback pesanan secara umum</option>
+                    @foreach($order->items as $item)
+                      @if($item->product_id)<option value="{{ $item->product_id }}">{{ $item->product_name }}</option>@endif
+                    @endforeach
+                  </select>
+                </label>
+              </div>
+              <fieldset class="mb-4">
+                <legend class="text-xs font-bold mb-2">Rating</legend>
+                <div class="flex flex-row-reverse justify-end gap-1 text-3xl order-star-rating">
+                  @for($rating = 5; $rating >= 1; $rating--)
+                    <input class="sr-only" type="radio" id="order-rating-{{ $rating }}" name="rating" value="{{ $rating }}" @checked($rating === 5) required />
+                    <label for="order-rating-{{ $rating }}" title="{{ $rating }} bintang">★</label>
+                  @endfor
+                </div>
+              </fieldset>
+              <label class="block text-xs font-bold mb-1" for="order-feedback-message">Pesan feedback</label>
+              <textarea id="order-feedback-message" name="message" rows="4" minlength="10" maxlength="2000" required class="w-full rounded-lg border border-ruang-border px-3 py-3 text-sm" placeholder="Bagaimana kualitas produk, kemasan, atau pengalaman pengirimannya?"></textarea>
+              <button class="mt-4 rounded-xl bg-ruang-dark px-5 py-3 text-sm font-bold text-white">Kirim Feedback Pesanan</button>
+            </form>
+          </section>
+        @endif
       </div>
     </div>
   </main>

@@ -7,9 +7,9 @@
   <form method="POST" enctype="multipart/form-data" action="{{ $article ? route('admin.articles.update', $article) : route('admin.articles.store') }}">
     @csrf @if($article) @method('PUT') @endif
     <div class="card-style mb-30">
-      <div class="input-style-1"><label for="title">Judul</label><input id="title" name="title" value="{{ old('title', $article?->title) }}" required>@error('title')<small class="text-danger">{{ $message }}</small>@enderror</div>
-      <div class="input-style-1"><label for="excerpt">Ringkasan</label><textarea id="excerpt" name="excerpt" rows="2">{{ old('excerpt', $article?->excerpt) }}</textarea>@error('excerpt')<small class="text-danger">{{ $message }}</small>@enderror</div>
-      <div class="input-style-1"><label for="body">Isi artikel</label><textarea id="body" name="body" rows="12" required>{{ old('body', $article?->body) }}</textarea>@error('body')<small class="text-danger">{{ $message }}</small>@enderror</div>
+      <div class="input-style-1"><label for="title">Judul</label><input id="title" name="title" value="{{ old('title', $article?->title) }}" placeholder="Contoh: Filosofi Motif Batik Kawung" required>@error('title')<small class="text-danger">{{ $message }}</small>@enderror</div>
+      <div class="input-style-1"><label for="excerpt">Ringkasan</label><textarea id="excerpt" name="excerpt" rows="2" placeholder="Ringkas isi artikel dalam satu atau dua kalimat...">{{ old('excerpt', $article?->excerpt) }}</textarea>@error('excerpt')<small class="text-danger">{{ $message }}</small>@enderror</div>
+      <div class="input-style-1"><label for="body">Isi artikel</label><textarea id="body" name="body" rows="12" placeholder="Tulis isi artikel lengkap di sini..." required>{{ old('body', $article?->body) }}</textarea>@error('body')<small class="text-danger">{{ $message }}</small>@enderror</div>
       <div class="input-style-1"><label for="image">Gambar (opsional, maks. 5 MB)</label><input id="image" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">@error('image')<small class="text-danger d-block">{{ $message }}</small>@enderror
         @if($article?->image_path)<img class="mt-2 rounded" src="{{ asset('storage/'.$article->image_path) }}" alt="" style="max-width:220px">@endif
       </div>

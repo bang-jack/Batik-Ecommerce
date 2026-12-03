@@ -299,7 +299,7 @@
                   <span class="notif-dot"></span>
                 </a>
                 <a href="{{ route('index') }}" target="_blank" class="header-icon-btn" title="Buka Toko Customer">
-                  <i class="lni lni-store"></i>
+                  <img src="{{ asset('assets/images/icons/eye.svg') }}" alt="Buka Toko Customer" width="18" height="18" />
                 </a>
                 <a href="{{ route('admin.profile') }}" class="header-profile-box">
                   <div class="header-profile-avatar">BA</div>

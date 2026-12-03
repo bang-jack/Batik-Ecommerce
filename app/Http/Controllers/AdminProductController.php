@@ -92,7 +92,7 @@ class AdminProductController extends Controller
             'material' => ['required', 'string', 'max:1000'],
             'fit' => ['required', 'string', 'max:255'],
             'care' => ['required', 'string', 'max:2000'],
-            'sizes' => ['required', 'string', 'max:500'],
+            'sizes' => ['required'],
             'colorways' => ['required', 'string', 'max:2000'],
             'tags' => ['nullable', 'string', 'max:500'],
             'is_active' => ['nullable', 'boolean'],
@@ -101,10 +101,13 @@ class AdminProductController extends Controller
                 : ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
-        $sizes = array_values(array_unique(array_filter(array_map(
-            'trim',
-            preg_split('/[,;\r\n]+/', $validated['sizes'])
-        ))));
+        $rawSizes = $validated['sizes'];
+        $sizes = is_array($rawSizes)
+            ? array_values(array_unique(array_filter(array_map('trim', $rawSizes))))
+            : array_values(array_unique(array_filter(array_map(
+                'trim',
+                preg_split('/[,;\r\n]+/', (string) $rawSizes)
+            ))));
 
         if ($sizes === []) {
             throw ValidationException::withMessages([

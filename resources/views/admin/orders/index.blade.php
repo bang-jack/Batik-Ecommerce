@@ -23,6 +23,7 @@
               <form method="POST" action="{{ route('admin.orders.update', $order) }}" class="d-flex flex-column gap-2">
                 @csrf @method('PUT')
                 <select name="status" class="form-select form-select-sm" required>
+                  <option value="" disabled>Pilih status pesanan</option>
                   @foreach(['pending', 'processing', 'shipped', 'completed', 'cancelled'] as $status)
                     <option value="{{ $status }}" @selected($order->status === $status)>{{ ucfirst($status) }}</option>
                   @endforeach

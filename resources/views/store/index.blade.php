@@ -732,6 +732,7 @@
                 <div>
                     <label class="block text-xs font-bold mb-1.5">Jenis Kelamin *</label>
                     <select name="gender" required class="w-full bg-ruang-bg border border-ruang-border rounded-xl px-4 py-3 text-sm bg-white">
+                        <option value="">Pilih jenis kelamin</option>
                         <option value="male" @selected(old('gender') === 'male')>Pria</option>
                         <option value="female" @selected(old('gender') === 'female')>Wanita</option>
                     </select>

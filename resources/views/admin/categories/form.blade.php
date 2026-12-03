@@ -14,12 +14,12 @@
       @endif
       <div class="input-style-1">
         <label for="name">Nama kategori</label>
-        <input id="name" name="name" value="{{ old('name', $category?->name) }}" required />
+        <input id="name" name="name" value="{{ old('name', $category?->name) }}" placeholder="Contoh: Pakaian atau Aksesori" required />
         @error('name')<small class="text-danger">{{ $message }}</small>@enderror
       </div>
       <div class="input-style-1">
         <label for="description">Deskripsi (opsional)</label>
-        <textarea id="description" name="description" rows="3">{{ old('description', $category?->description) }}</textarea>
+        <textarea id="description" name="description" rows="3" placeholder="Tuliskan deskripsi singkat kategori ini...">{{ old('description', $category?->description) }}</textarea>
         @error('description')<small class="text-danger">{{ $message }}</small>@enderror
       </div>
       <button class="main-btn primary-btn btn-hover" type="submit">{{ $category ? 'Simpan Perubahan' : 'Tambah Kategori' }}</button>
