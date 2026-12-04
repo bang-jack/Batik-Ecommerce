@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\WelcomeCustomerMail;
 use App\Models\Customer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Socialite\Facades\Socialite;
@@ -27,7 +29,7 @@ class CustomerAuthController extends Controller
 
         $cus = Customer::create($validated);
 
-        Auth::guard('web')->login($cus);
+        Auth::guard('customer')->login($cus);
 
         request()->session()->regenerate();
 
@@ -42,13 +44,17 @@ class CustomerAuthController extends Controller
             'password' => ['required','string']
         ]);
 
-        if (! Auth::guard('web')->attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::guard('customer')->attempt($credentials, $request->boolean('remember'))) {
             return back()
                 ->withErrors(['email' => 'Email atau kata sandi tidak sesuai.'])
                 ->withInput($request->only('email'));
         }
 
         $request->session()->regenerate();
+
+        $authUser = Auth::guard('customer')->user();
+
+        Mail::to($credentials['email'])->send(new WelcomeCustomerMail($authUser));
 
         return redirect()->intended(route('index'));
     }
@@ -62,6 +68,8 @@ class CustomerAuthController extends Controller
     {
         try{
             $googleUser = Socialite::driver('google')->user();
+
+            $isNewCustomer = false;
 
             Log::info('Google OAuth callback received', [
                 'google_id' => $googleUser->getId(),
@@ -115,14 +123,29 @@ class CustomerAuthController extends Controller
                         'email' => $email,
                         'gauth_id' => $googleUser->getId(),
                     ]);
+
+                    $isNewCustomer = true;
                 }
             }
 
             // 5. Authenticate customer
-            Auth::guard('web')->login($customer);
+            Auth::guard('customer')->login($customer);
 
             // Regenerate session after authentication
             request()->session()->regenerate();
+
+            if ($isNewCustomer) {
+                try {
+                    Mail::to($customer->email)->queue(
+                        (new WelcomeCustomerMail($customer))->afterCommit()
+                    );
+                } catch (\Throwable $mailException) {
+                    Log::warning('Welcome email could not be queued', [
+                        'customer_id' => $customer->id,
+                        'message' => $mailException->getMessage(),
+                    ]);
+                }
+            }
 
             Log::info('Google authentication successful', [
                 'customer_id' => $customer->id,
@@ -149,11 +172,17 @@ class CustomerAuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::guard('web')->logout();
+        Auth::guard('customer')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('index');
     }
+
+    // public function showResetPassword(Request $request): View
+    // {
+    //     $validated = $request->rq
+    // }
+
 }
