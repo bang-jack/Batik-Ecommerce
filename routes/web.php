@@ -16,6 +16,7 @@ use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\PagesController;
 use App\Http\Controllers\StoreController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Route::get('/', [StoreController::class, 'index'])->name('home');
@@ -27,9 +28,22 @@ Route::middleware('guest')->group(function () {
     Route::get('auth', [CustomerAuthController::class, 'redirectToProvider'])->name('auth');
     Route::get('auth/google', [CustomerAuthController::class, 'handleProviderCallback'])->name('auth.google');
     Route::post('/register', [CustomerAuthController::class, 'register'])->name('customer.register');
+
+    // Route::post('/forgot-password', function (Request $request) {
+    //     $request->validate(['email' => 'required|email']);
+
+    //     $status = Password::sendResetLink(
+    //         $request->only('email')
+    //     );
+
+    //     return $status === Password::ResetLinkSent
+    //         ? back()->with(['status' => __($status)])
+    //         : back()->withErrors(['email' => __($status)]);
+    // })->middleware('guest')->name('password.email');
+
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware('auth:customer')->group(function () {
     // Route::get('index', PagesController::class)->name('index');
     Route::post('/checkout/orders', [CustomerOrderController::class, 'store'])->name('customer.orders.store');
     Route::get('/akun/profil', [CustomerPortalController::class, 'profile'])->name('customer.profile');
