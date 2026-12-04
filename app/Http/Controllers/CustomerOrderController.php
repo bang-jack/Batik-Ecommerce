@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\CustomerOrderCreated;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Payment;
@@ -10,6 +11,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -116,6 +119,22 @@ class CustomerOrderController extends Controller
 
             return $order;
         }, 3);
+
+        try {
+            $order->load(['items', 'payment']);
+
+            Mail::to($customer->email)->queue(
+                new CustomerOrderCreated($order)
+            );
+
+        } catch (\Throwable $mailException) {
+
+            Log::warning('Order confirmation email could not be queued', [
+                'order_id' => $order->id,
+                'customer_id' => $customer->id,
+                'message' => $mailException->getMessage(),
+            ]);
+        }
 
         return response()->json([
             'message' => 'Pesanan berhasil dibuat.',
