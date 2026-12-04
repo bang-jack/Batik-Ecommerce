@@ -33,6 +33,8 @@ class CustomerOrderController extends Controller
             'payment_method' => ['required', Rule::in(['QRIS', 'Transfer Bank', 'COD'])],
         ]);
 
+        dd($validated);
+
         $customer = Auth::guard('customer')->user();
         if (! $customer instanceof Customer) {
             abort(401);
@@ -100,6 +102,8 @@ class CustomerOrderController extends Controller
                     'product_id' => $product->id,
                     'product_name' => $product->name,
                     'sku' => $product->sku,
+                    'size' => $item['size'],
+                    'color' => $item['color'],
                     'quantity' => $item['quantity'],
                     'unit_price' => $product->price,
                     'subtotal' => $lineSubtotal,
