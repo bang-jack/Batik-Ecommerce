@@ -33,6 +33,17 @@ class CustomerAuthController extends Controller
 
         request()->session()->regenerate();
 
+        try {
+            Mail::to($cus->email)->queue(
+                    (new WelcomeCustomerMail($cus))->afterCommit()
+                );
+            } catch (\Throwable $mailException) {
+                Log::warning('Welcome email could not be queued', [
+                    'customer_id' => $cus->id,
+                    'message' => $mailException->getMessage(),
+                ]);
+            }
+
         return redirect()->route('index');
 
     }
