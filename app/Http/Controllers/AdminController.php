@@ -10,11 +10,59 @@ use App\Models\StaticPage;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
-    public function dashboard(): View
+    public function dashboard(Request $request): View
     {
+        $currentYear = (int) now()->year;
+        $firstOrderDate = Order::query()->oldest('created_at')->value('created_at');
+        $firstOrderYear = $firstOrderDate ? Carbon::parse($firstOrderDate)->year : $currentYear;
+        $availableYears = array_reverse(range(min($firstOrderYear, $currentYear), $currentYear));
+        $validated = $request->validate([
+            'year' => ['nullable', 'integer', Rule::in($availableYears)],
+            'month' => ['nullable', 'integer', 'between:1,12'],
+        ]);
+        $selectedYear = (int) ($validated['year'] ?? $currentYear);
+        $selectedMonth = isset($validated['month']) ? (int) $validated['month'] : null;
+        $periodExpression = $this->orderChartPeriodExpression($selectedMonth !== null);
+        $periodTotals = Order::query()
+            ->whereYear('created_at', $selectedYear)
+            ->when($selectedMonth !== null, fn ($query) => $query->whereMonth('created_at', $selectedMonth))
+            ->selectRaw("{$periodExpression} as period, SUM(total_amount) as total")
+            ->groupByRaw($periodExpression)
+            ->get()
+            ->mapWithKeys(fn ($row) => [(int) $row->period => (float) $row->total]);
+
+        $monthNames = [
+            1 => 'Januari',
+            2 => 'Februari',
+            3 => 'Maret',
+            4 => 'April',
+            5 => 'Mei',
+            6 => 'Juni',
+            7 => 'Juli',
+            8 => 'Agustus',
+            9 => 'September',
+            10 => 'Oktober',
+            11 => 'November',
+            12 => 'Desember',
+        ];
+        $lastPeriod = $selectedMonth !== null
+            ? Carbon::createFromDate($selectedYear, $selectedMonth, 1)->daysInMonth
+            : ($selectedYear === $currentYear ? (int) now()->month : 12);
+        if ($selectedMonth === (int) now()->month && $selectedYear === $currentYear) {
+            $lastPeriod = min($lastPeriod, (int) now()->day);
+        }
+        $ordersChartData = collect(range(1, $lastPeriod))->map(fn (int $period) => [
+            'label' => $selectedMonth === null ? $monthNames[$period] : (string) $period,
+            'total' => (float) ($periodTotals[$period] ?? 0),
+        ]);
+
         return view('admin.index', [
             'newOrdersCount' => Order::where('status', 'pending')->count(),
             'lowStockCount' => Product::where('is_active', true)
@@ -22,6 +70,12 @@ class AdminController extends Controller
                 ->count(),
             'pendingPaymentsCount' => Payment::where('status', 'pending')->count(),
             'recentOrders' => Order::latest()->limit(8)->get(),
+            'ordersChartData' => $ordersChartData,
+            'ordersChartTotal' => $ordersChartData->sum('total'),
+            'availableYears' => $availableYears,
+            'selectedYear' => $selectedYear,
+            'selectedMonth' => $selectedMonth,
+            'monthNames' => $monthNames,
             'lowStockProducts' => Product::with('category')
                 ->where('is_active', true)
                 ->whereColumn('stock', '<=', 'low_stock_threshold')
@@ -29,6 +83,17 @@ class AdminController extends Controller
                 ->limit(8)
                 ->get(),
         ]);
+    }
+
+    private function orderChartPeriodExpression(bool $daily): string
+    {
+        return match (DB::connection()->getDriverName()) {
+            'sqlite' => $daily
+                ? "CAST(strftime('%d', created_at) AS INTEGER)"
+                : "CAST(strftime('%m', created_at) AS INTEGER)",
+            'pgsql' => $daily ? 'EXTRACT(DAY FROM created_at)' : 'EXTRACT(MONTH FROM created_at)',
+            default => $daily ? 'DAY(created_at)' : 'MONTH(created_at)',
+        };
     }
 
     public function orders(): View

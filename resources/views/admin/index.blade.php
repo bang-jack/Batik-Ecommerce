@@ -4,10 +4,6 @@
 
 @section('content')
   @php
-    $ordersChartData = $recentOrders->reverse()->values()->map(fn ($order) => [
-        'label' => $order->order_number,
-        'total' => (float) $order->total_amount,
-    ]);
     $stockChartData = $lowStockProducts->map(fn ($product) => [
         'name' => $product->name,
         'stock' => (int) $product->stock,
@@ -200,6 +196,40 @@
       color: #365cf5;
     }
 
+    .admin-dashboard .dashboard-chart-filters {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .admin-dashboard .dashboard-chart-filters label {
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      color: #8a93a8;
+      font-size: 11px;
+    }
+
+    .admin-dashboard .dashboard-chart-filters select {
+      min-width: 90px;
+      padding: 7px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      color: #5d657b;
+      font-size: 13px;
+    }
+
+    .admin-dashboard .dashboard-chart-filters button {
+      padding: 7px 12px;
+      border: 1px solid #365cf5;
+      border-radius: 8px;
+      background: #365cf5;
+      color: #fff;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
     .admin-dashboard .dashboard-chart {
       position: relative;
       height: 290px;
@@ -239,6 +269,15 @@
 
       .admin-dashboard .dashboard-panel {
         padding: 20px 16px;
+      }
+
+      .admin-dashboard .dashboard-panel-heading {
+        flex-wrap: wrap;
+      }
+
+      .admin-dashboard .dashboard-chart-filters {
+        width: 100%;
+        flex-wrap: wrap;
       }
     }
   </style>
@@ -313,15 +352,33 @@
         <div class="dashboard-panel mb-30">
           <div class="dashboard-panel-heading">
             <div class="dashboard-panel-title">
-              <h6>Nilai Pesanan Terbaru</h6>
-              <h3>Rp {{ number_format($recentTotalAmount, 0, ',', '.') }}</h3>
+              <h6>Nilai Pesanan</h6>
+              <h3>Rp {{ number_format($ordersChartTotal, 0, ',', '.') }}</h3>
+              <small>{{ $selectedMonth ? $monthNames[$selectedMonth] : 'Ringkasan tahunan' }} {{ $selectedYear }}</small>
             </div>
-            <a href="{{ route('admin.orders.index') }}" class="panel-filter-link">
-              Semua pesanan <i class="lni lni-chevron-down"></i>
-            </a>
+            <form method="GET" action="{{ route('admin.dashboard') }}" class="dashboard-chart-filters">
+              <label>
+                Tahun
+                <select name="year">
+                  @foreach($availableYears as $year)
+                    <option value="{{ $year }}" @selected($year === $selectedYear)>{{ $year }}</option>
+                  @endforeach
+                </select>
+              </label>
+              <label>
+                Bulan
+                <select name="month">
+                  <option value="">Semua</option>
+                  @foreach($monthNames as $monthNumber => $monthName)
+                    <option value="{{ $monthNumber }}" @selected($monthNumber === $selectedMonth)>{{ $monthName }}</option>
+                  @endforeach
+                </select>
+              </label>
+              <button type="submit">Terapkan</button>
+            </form>
           </div>
           <div class="dashboard-chart">
-            <canvas id="dashboard-orders-chart" aria-label="Grafik nilai pesanan terbaru"></canvas>
+            <canvas id="dashboard-orders-chart" aria-label="Grafik nilai pesanan per periode"></canvas>
           </div>
         </div>
       </div>

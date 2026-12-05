@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -20,6 +21,8 @@ class AdminPanelTest extends TestCase
 
     public function test_dashboard_shows_new_orders_and_low_stock_products(): void
     {
+        $this->actingAs(User::factory()->create(), 'admin');
+
         Product::create([
             'name' => 'Batik Tulis',
             'slug' => 'batik-tulis',
@@ -47,7 +50,7 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('Pesanan Baru')
             ->assertSee('Stok Rendah')
-            ->assertSee('Nilai Pesanan Terbaru')
+            ->assertSee('Nilai Pesanan')
             ->assertSee('Stok Produk Rendah')
             ->assertSee('Batik Tulis')
             ->assertSee('ORD-0001');
