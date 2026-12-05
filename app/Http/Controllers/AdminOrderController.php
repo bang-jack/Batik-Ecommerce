@@ -12,7 +12,7 @@ class AdminOrderController extends Controller
     public function index(): View
     {
         return view('admin.orders.index', [
-            'orders' => Order::withCount('items')->with('payments')->latest()->paginate(15),
+            'orders' => Order::withCount('items')->with('payment')->latest()->paginate(15),
         ]);
     }
 
