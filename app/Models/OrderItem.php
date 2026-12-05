@@ -15,6 +15,8 @@ class OrderItem extends Model
         'quantity',
         'unit_price',
         'subtotal',
+        'size',
+        'color'
     ];
 
     protected function casts(): array
