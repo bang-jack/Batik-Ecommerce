@@ -68,18 +68,27 @@
                     <span x-show="bagCount > 0" x-text="bagCount" class="bg-ruang-accent text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full"></span>
                 </button>
 
-                <!-- Tombol Logo User / Akun -->
-                <button @click="handleUserIconClick()"
-                        class="flex items-center gap-2 px-2.5 sm:px-3.5 py-2 rounded-full border border-ruang-border bg-white hover:border-ruang-dark transition"
-                        aria-label="Akun pengguna">
-                    <svg class="w-5 h-5 text-ruang-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <circle cx="12" cy="8" r="4"/>
-                        <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
-                    </svg>
-                    <span class="hidden md:inline text-xs font-bold max-w-[95px] truncate"
-                        x-text="currentUser ? currentUser.first_name : 'Masuk'"></span>
-                    <span x-show="currentUser" x-cloak class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                </button>
+                @if($currentCustomer)
+                    <a href="{{ route('customer.profile') }}"
+                       class="flex items-center gap-2 px-2.5 sm:px-3.5 py-2 rounded-full border border-ruang-border bg-white hover:border-ruang-dark transition"
+                       aria-label="Buka halaman profil">
+                        <svg class="w-5 h-5 text-ruang-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+                        </svg>
+                        <span class="hidden md:inline text-xs font-bold">Profil</span>
+                    </a>
+                @else
+                    <button @click="handleUserIconClick()"
+                            class="flex items-center gap-2 px-2.5 sm:px-3.5 py-2 rounded-full border border-ruang-border bg-white hover:border-ruang-dark transition"
+                            aria-label="Masuk ke akun">
+                        <svg class="w-5 h-5 text-ruang-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+                        </svg>
+                        <span class="hidden md:inline text-xs font-bold">Masuk</span>
+                    </button>
+                @endif
 
                 <!-- Tombol Menu Mobile -->
                 <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden w-10 h-10 rounded-full hover:bg-ruang-surface flex items-center justify-center" aria-label="Buka menu">
@@ -121,9 +130,11 @@
             <a @click="mobileMenuOpen = false" href="#katalog-produk" class="block py-2.5 text-sm font-semibold">Produk</a>
             <a @click="mobileMenuOpen = false" href="#cerita-ruang" class="block py-2.5 text-sm font-semibold">Cerita RUANG</a>
             <button @click="mobileMenuOpen = false; motifDrawerOpen = true" class="block py-2.5 text-sm font-semibold">Panduan motif</button>
-            <button @click="mobileMenuOpen = false; handleUserIconClick()" class="block py-2.5 text-sm font-bold text-ruang-accent">
-                <span x-text="currentUser ? `Akun Saya (${currentUser.name})` : 'Masuk / Daftar Akun'"></span>
-            </button>
+            @if($currentCustomer)
+                <a @click="mobileMenuOpen = false" href="{{ route('customer.profile') }}" class="block py-2.5 text-sm font-bold text-ruang-accent">Profil Saya</a>
+            @else
+                <button @click="mobileMenuOpen = false; handleUserIconClick()" class="block py-2.5 text-sm font-bold text-ruang-accent">Masuk / Daftar Akun</button>
+            @endif
         </nav>
     </header>
 
@@ -756,59 +767,6 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- DRAWER PROFIL PENGGUNA (SAAT IKON USER DIKLIK SETELAH LOGIN)          -->
-    <!-- ===================================================================== -->
-    <div x-show="userDrawerOpen" x-cloak class="fixed inset-0 z-[70] flex justify-end bg-black/50 backdrop-blur-sm">
-        <div @click.away="userDrawerOpen = false" class="bg-white w-full max-w-md h-full p-6 sm:p-8 flex flex-col justify-between shadow-2xl overflow-y-auto">
-            <template x-if="currentUser">
-                <div>
-                    <div class="flex items-start justify-between pb-5 border-b border-ruang-border">
-                        <div>
-                            <p class="text-[10px] font-bold tracking-[0.15em] text-ruang-accent uppercase">PROFIL PELANGGAN</p>
-                            <h3 class="text-2xl font-black mt-1" x-text="currentUser.name"></h3>
-                        </div>
-                        <button @click="userDrawerOpen = false" class="p-1.5 rounded-full hover:bg-ruang-surface text-xl">&times;</button>
-                    </div>
-
-                    <div class="mt-6 space-y-4">
-                        <div class="bg-ruang-bg border border-ruang-border rounded-2xl p-4 space-y-3 text-xs">
-                            <div>
-                                <span class="text-ruang-muted block">Nama Akun</span>
-                                <span class="font-bold text-ruang-dark" x-text="currentUser.name"></span>
-                            </div>
-                            <div>
-                                <span class="text-ruang-muted block">Alamat Gmail</span>
-                                <span class="font-bold text-ruang-dark" x-text="currentUser.email"></span>
-                            </div>
-                        </div>
-
-                        <div class="bg-ruang-surface rounded-xl p-4 flex items-center justify-between text-xs">
-                            <span class="font-semibold">Total Pesanan Selesai</span>
-                            <span class="font-black text-base text-ruang-accent" x-text="orderHistory.length + ' Pesanan'"></span>
-                        </div>
-                        <a href="{{ route('customer.profile') }}" class="block rounded-xl border border-ruang-border px-4 py-3 text-xs font-bold hover:border-ruang-accent">Edit profil, alamat &amp; feedback &rarr;</a>
-                        <a href="{{ route('customer.orders.index') }}" class="block rounded-xl border border-ruang-border px-4 py-3 text-xs font-bold hover:border-ruang-accent">Riwayat pesanan &amp; lacak resi &rarr;</a>
-                    </div>
-                </div>
-            </template>
-
-            <div class="space-y-2.5 pt-6 border-t border-ruang-border">
-                <button @click="userDrawerOpen = false; bagDrawerOpen = true"
-                        class="w-full bg-ruang-dark text-white font-bold text-xs py-3.5 rounded-xl hover:bg-ruang-accent transition">
-                    Buka Tas Belanja (<span x-text="bagCount"></span>)
-                </button>
-                <form method="POST" action="{{ route('customer.logout') }}">
-                    @csrf
-                    <button type="submit"
-                            class="w-full bg-red-50 text-red-600 border border-red-200 font-bold text-xs py-3 rounded-xl hover:bg-red-100 transition">
-                        Keluar dari Akun
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
     <!-- MODAL MENU CARD PEMESANAN (TERBUKA SAAT KARTU BAJU DIKLIK)            -->
     <!-- ===================================================================== -->
     <div x-show="selectedProduct !== null" x-cloak
@@ -1182,9 +1140,7 @@
             registeredUsers: [],
             authModalOpen: {{ $errors->any() ? 'true' : 'false' }},
             authTab: 'login',
-            userDrawerOpen: false,
             pendingCheckoutAfterAuth: false,
-            orderHistory: [],
             loginForm: { email: '', password: '' },
             registerForm: {
                 email: '',
@@ -1221,9 +1177,6 @@
                 try {
                     const savedWishlist = JSON.parse(localStorage.getItem('ruang_wishlist') || '[]');
                     this.wishlist = Array.isArray(savedWishlist) ? savedWishlist : [];
-
-                    const savedOrders = JSON.parse(localStorage.getItem('ruang_orders') || '[]');
-                    this.orderHistory = Array.isArray(savedOrders) ? savedOrders : [];
                 } catch (error) {
                     this.wishlist = [];
                 }
@@ -1285,13 +1238,9 @@
 
             // Navigasi Akun User
             handleUserIconClick() {
-                if (this.currentUser) {
-                    this.userDrawerOpen = true;
-                } else {
-                    this.pendingCheckoutAfterAuth = false;
-                    this.authTab = 'login';
-                    this.authModalOpen = true;
-                }
+                this.pendingCheckoutAfterAuth = false;
+                this.authTab = 'login';
+                this.authModalOpen = true;
             },
             proceedToCheckout() {
                 if (this.bag.length === 0) return;
