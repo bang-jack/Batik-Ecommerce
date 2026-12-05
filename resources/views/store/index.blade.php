@@ -809,107 +809,6 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL KONFIRMASI CHECKOUT & PEMBAYARAN (KHUSUS USER SUDAH LOGIN)      -->
-    <!-- ===================================================================== -->
-    <div x-show="checkoutModalOpen" x-cloak
-         @click.self="checkoutModalOpen = false"
-         class="fixed inset-0 z-[75] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-        <div @click.stop
-             class="bg-white w-full max-w-xl rounded-2xl p-6 sm:p-8 max-h-[92vh] overflow-y-auto shadow-2xl relative">
-            <button @click="checkoutModalOpen = false"
-                    class="absolute top-5 right-5 w-9 h-9 rounded-full bg-ruang-surface hover:bg-ruang-dark hover:text-white flex items-center justify-center text-lg transition">
-                &times;
-            </button>
-
-            <p class="text-[10px] font-bold tracking-[0.15em] text-ruang-accent uppercase">RINGKASAN PESANAN</p>
-            <h3 class="text-2xl font-black mt-1">Konfirmasi &amp; Checkout</h3>
-
-            <template x-if="currentUser">
-                <form @submit.prevent="completeOrder()" class="mt-5 space-y-4">
-                    <!-- Informasi Pemesan & Alamat Pengiriman -->
-                    <div class="bg-ruang-bg border border-ruang-border rounded-xl p-4 text-xs space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-ruang-accent uppercase tracking-wider text-[10px]">Data Penerima</span>
-                            <span class="text-ruang-muted" x-text="currentUser.email"></span>
-                        </div>
-                        <p class="font-extrabold text-sm" x-text="currentUser.name"></p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div>
-                                <label class="block text-[11px] font-bold mb-1">No. WhatsApp *</label>
-                                <input type="tel" required x-model="checkoutShipping.phone" placeholder="0812xxxxxxxx"
-                                       class="w-full bg-white border border-ruang-border rounded-lg px-3 py-2 text-xs outline-none focus:border-ruang-accent">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold mb-1">Kota / Kabupaten *</label>
-                                <input type="text" required x-model="checkoutShipping.city" placeholder="Contoh: Yogyakarta"
-                                       class="w-full bg-white border border-ruang-border rounded-lg px-3 py-2 text-xs outline-none focus:border-ruang-accent">
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold mb-1">Alamat Lengkap Pengiriman *</label>
-                            <textarea rows="2" required x-model="checkoutShipping.address" placeholder="Nama jalan, nomor rumah, kecamatan, patokan lokasi..."
-                                      class="w-full bg-white border border-ruang-border rounded-lg px-3 py-2 text-xs outline-none focus:border-ruang-accent"></textarea>
-                        </div>
-                    </div>
-
-                    <!-- Daftar Baju yang Dipesan -->
-                    <div class="border border-ruang-border rounded-xl p-4 space-y-2.5 max-h-40 overflow-y-auto">
-                        <template x-for="(item, idx) in bag" :key="idx">
-                            <div class="flex items-center justify-between text-xs">
-                                <div>
-                                    <span class="font-bold" x-text="item.name"></span>
-                                    <span class="text-ruang-muted block" x-text="`${item.color} · Ukuran ${item.size} × ${item.qty}`"></span>
-                                </div>
-                                <span class="font-extrabold" x-text="'Rp' + (item.price * item.qty).toLocaleString('id-ID')"></span>
-                            </div>
-                        </template>
-                    </div>
-
-                    <!-- Metode Pembayaran UMKM -->
-                    <div>
-                        <label class="block text-xs font-bold mb-2">Metode Pembayaran</label>
-                        <div class="grid grid-cols-3 gap-2 text-xs">
-                            <button type="button" @click="paymentMethod = 'QRIS'"
-                                    :class="paymentMethod === 'QRIS' ? 'bg-ruang-dark text-white border-ruang-dark' : 'bg-ruang-bg border-ruang-border'"
-                                    class="py-2.5 px-3 rounded-xl border font-bold transition">QRIS Instan</button>
-                            <button type="button" @click="paymentMethod = 'Transfer Bank'"
-                                    :class="paymentMethod === 'Transfer Bank' ? 'bg-ruang-dark text-white border-ruang-dark' : 'bg-ruang-bg border-ruang-border'"
-                                    class="py-2.5 px-3 rounded-xl border font-bold transition">Transfer Bank</button>
-                            <button type="button" @click="paymentMethod = 'COD'"
-                                    :class="paymentMethod === 'COD' ? 'bg-ruang-dark text-white border-ruang-dark' : 'bg-ruang-bg border-ruang-border'"
-                                    class="py-2.5 px-3 rounded-xl border font-bold transition">COD</button>
-                        </div>
-                    </div>
-
-                    <!-- Total -->
-                    <div class="border-t border-ruang-border pt-3 space-y-1.5 text-xs">
-                        <div class="flex justify-between text-ruang-muted">
-                            <span>Subtotal Produk</span>
-                            <span x-text="'Rp' + bagSubtotal.toLocaleString('id-ID')"></span>
-                        </div>
-                        <div class="flex justify-between text-ruang-muted">
-                            <span>Ongkos Kirim</span>
-                            <span x-text="bagSubtotal >= 750000 ? 'GRATIS' : 'Rp20.000'"></span>
-                        </div>
-                        <div class="flex justify-between text-base font-black pt-1">
-                            <span>Total Pembayaran</span>
-                            <span class="text-ruang-accent"
-                                  x-text="'Rp' + (bagSubtotal + (bagSubtotal >= 750000 ? 0 : 20000)).toLocaleString('id-ID')"></span>
-                        </div>
-                    </div>
-
-                    <button type="submit"
-                            :disabled="orderSubmitting"
-                            :class="orderSubmitting ? 'opacity-60 cursor-wait' : ''"
-                            class="w-full bg-ruang-accent hover:bg-ruang-accentHover text-white font-bold text-sm py-4 rounded-xl transition shadow-md">
-                        <span x-text="orderSubmitting ? 'Menyimpan pesanan...' : 'Buat Pesanan Sekarang →'"></span>
-                    </button>
-                </form>
-            </template>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
     <!-- MODAL MENU CARD PEMESANAN (TERBUKA SAAT KARTU BAJU DIKLIK)            -->
     <!-- ===================================================================== -->
     <div x-show="selectedProduct !== null" x-cloak
@@ -1284,11 +1183,8 @@
             authModalOpen: {{ $errors->any() ? 'true' : 'false' }},
             authTab: 'login',
             userDrawerOpen: false,
-            checkoutModalOpen: false,
             pendingCheckoutAfterAuth: false,
-            paymentMethod: 'QRIS',
             orderHistory: [],
-            orderSubmitting: false,
             loginForm: { email: '', password: '' },
             registerForm: {
                 email: '',
@@ -1296,12 +1192,6 @@
                 password: '',
                 passwordConfirmation: ''
             },
-            checkoutShipping: {
-                phone: @json($currentCustomer['phone_number'] ?? ''),
-                city: '',
-                address: @json($currentCustomer['address'] ?? '')
-            },
-
             // Filter Kategori Katalog Card
             activeCategory: 'Semua Produk',
             categoryTabs: ['Semua Produk', ...new Set(baseProducts.flatMap(product => product.tags))],
@@ -1338,8 +1228,23 @@
                     this.wishlist = [];
                 }
 
+                try {
+                    const savedBag = JSON.parse(localStorage.getItem('ruang_bag') || '[]');
+                    this.bag = Array.isArray(savedBag) ? savedBag : [];
+                } catch (error) {
+                    this.bag = [];
+                    this.triggerToast('Tas belanja tidak dapat dibaca. Coba muat ulang halaman.', 'danger');
+                }
+
                 this.$watch('wishlist', value => {
                     try { localStorage.setItem('ruang_wishlist', JSON.stringify(value)); } catch (error) {}
+                });
+                this.$watch('bag', value => {
+                    try {
+                        localStorage.setItem('ruang_bag', JSON.stringify(value));
+                    } catch (error) {
+                        this.triggerToast('Tas belanja tidak dapat disimpan di browser ini.', 'danger');
+                    }
                 });
 
                 this.startSlideshow();
@@ -1400,77 +1305,7 @@
                     return;
                 }
 
-                this.checkoutModalOpen = true;
-            },
-            async completeOrder() {
-                if (!this.currentUser || this.bag.length === 0 || this.orderSubmitting) return;
-
-                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-                if (!csrfToken) {
-                    this.triggerToast('Token keamanan tidak ditemukan. Muat ulang halaman dan coba kembali.', 'danger');
-                    return;
-                }
-
-                this.orderSubmitting = true;
-                try {
-                    const response = await fetch('{{ route('customer.orders.store') }}', {
-                        method: 'POST',
-                        credentials: 'same-origin',
-                        headers: {
-                            'Accept': 'application/json',
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': csrfToken
-                        },
-                        body: JSON.stringify({
-                            items: this.bag.map(item => ({
-                                product_id: item.product_id,
-                                quantity: item.qty,
-                                size: item.size,
-                                color: item.color
-                            })),
-                            shipping: this.checkoutShipping,
-                            payment_method: this.paymentMethod
-                        })
-                    });
-
-                    let result;
-                    try {
-                        result = await response.json();
-                    } catch (error) {
-                        throw new Error('Respons checkout tidak dapat dibaca. Muat ulang halaman dan coba kembali.');
-                    }
-
-                    if (!response.ok) {
-                        const validationMessage = result.errors
-                            ? Object.values(result.errors).flat()[0]
-                            : null;
-                        throw new Error(validationMessage || result.message || 'Pesanan gagal dibuat.');
-                    }
-
-                    const newOrder = {
-                        id: result.order_number,
-                        date: new Date().toLocaleDateString('id-ID'),
-                        items: [...this.bag],
-                        shipping: { ...this.checkoutShipping },
-                        total: result.total_amount,
-                        paymentMethod: this.paymentMethod
-                    };
-                    this.orderHistory.unshift(newOrder);
-                    try {
-                        localStorage.setItem('ruang_orders', JSON.stringify(this.orderHistory));
-                    } catch (storageError) {
-                        console.warn('Pesanan tersimpan di server, tetapi riwayat lokal tidak dapat diperbarui.', storageError);
-                    }
-
-                    this.bag = [];
-                    this.checkoutModalOpen = false;
-                    this.triggerToast(`Pesanan ${newOrder.id} berhasil dibuat! Konfirmasi dikirim ke ${this.currentUser.email}.`);
-                } catch (error) {
-                    console.error('Checkout gagal:', error);
-                    this.triggerToast(error.message || 'Pesanan gagal dibuat. Coba kembali.', 'danger');
-                } finally {
-                    this.orderSubmitting = false;
-                }
+                window.location.href = '{{ route('customer.checkout') }}';
             },
 
             get filteredProducts() {

@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +20,29 @@ use Illuminate\Validation\ValidationException;
 
 class CustomerOrderController extends Controller
 {
+    public function checkout(): View
+    {
+        $customer = Auth::guard('customer')->user();
+        if (! $customer instanceof Customer) {
+            abort(401);
+        }
+
+        $products = Product::query()
+            ->where('is_active', true)
+            ->where('stock', '>', 0)
+            ->get(['id', 'name', 'price', 'stock', 'image_path'])
+            ->keyBy('id')
+            ->map(static fn (Product $product): array => [
+                'id' => (int) $product->id,
+                'name' => $product->name,
+                'price' => (float) $product->price,
+                'stock' => (int) $product->stock,
+                'image' => $product->image_url,
+            ]);
+
+        return view('store.checkout', compact('customer', 'products'));
+    }
+
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -27,13 +51,14 @@ class CustomerOrderController extends Controller
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:99'],
             'items.*.size' => ['required', 'string', 'max:30'],
             'items.*.color' => ['required', 'string', 'max:100'],
+            'buyer.name' => ['required', 'string', 'max:200'],
+            'buyer.email' => ['nullable', 'email', 'max:255'],
             'shipping.phone' => ['required', 'string', 'max:30'],
             'shipping.city' => ['required', 'string', 'max:150'],
             'shipping.address' => ['required', 'string', 'max:2000'],
-            'payment_method' => ['required', Rule::in(['QRIS', 'Transfer Bank', 'COD'])],
+            'payment_method' => ['required', Rule::in(['QRIS', 'E-Wallet', 'COD'])],
+            'terms_accepted' => ['accepted'],
         ]);
-
-        dd($validated);
 
         $customer = Auth::guard('customer')->user();
         if (! $customer instanceof Customer) {
@@ -83,8 +108,8 @@ class CustomerOrderController extends Controller
             $order = Order::create([
                 'order_number' => 'ORD-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
                 'customer_id' => $customer->id,
-                'customer_name' => trim($customer->first_name.' '.$customer->last_name),
-                'customer_email' => $customer->email,
+                'customer_name' => trim($validated['buyer']['name']),
+                'customer_email' => $validated['buyer']['email'] ?: null,
                 'customer_phone' => $validated['shipping']['phone'],
                 'shipping_address' => trim($validated['shipping']['address']).', '.trim($validated['shipping']['city']),
                 'status' => 'pending',
@@ -124,26 +149,25 @@ class CustomerOrderController extends Controller
             return $order;
         }, 3);
 
-        try {
-            $order->load(['items', 'payment']);
-
-            Mail::to($customer->email)->queue(
-                new CustomerOrderCreated($order)
-            );
-
-        } catch (\Throwable $mailException) {
-
-            Log::warning('Order confirmation email could not be queued', [
-                'order_id' => $order->id,
-                'customer_id' => $customer->id,
-                'message' => $mailException->getMessage(),
-            ]);
+        $order->load(['items', 'payment']);
+        if ($order->customer_email) {
+            try {
+                Mail::to($order->customer_email)->queue(new CustomerOrderCreated($order));
+            } catch (\Throwable $mailException) {
+                Log::warning('Order confirmation email could not be queued', [
+                    'order_id' => $order->id,
+                    'customer_id' => $customer->id,
+                    'message' => $mailException->getMessage(),
+                ]);
+            }
         }
 
         return response()->json([
             'message' => 'Pesanan berhasil dibuat.',
             'order_number' => $order->order_number,
             'total_amount' => (float) $order->total_amount,
+            'payment_method' => $order->payment->method,
+            'order_url' => route('customer.orders.show', $order),
         ], 201);
     }
 }

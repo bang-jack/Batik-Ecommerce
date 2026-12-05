@@ -45,6 +45,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth:customer')->group(function () {
     // Route::get('index', PagesController::class)->name('index');
+    Route::get('/checkout', [CustomerOrderController::class, 'checkout'])->name('customer.checkout');
     Route::post('/checkout/orders', [CustomerOrderController::class, 'store'])->name('customer.orders.store');
     Route::get('/akun/profil', [CustomerPortalController::class, 'profile'])->name('customer.profile');
     Route::put('/akun/profil', [CustomerPortalController::class, 'updateProfile'])->name('customer.profile.update');

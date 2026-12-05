@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,7 +17,26 @@ class CustomerCheckoutTest extends TestCase
     {
         $this->get(route('index'))
             ->assertOk()
-            ->assertSee('name="csrf-token"', false);
+            ->assertSee('name="csrf-token"', false)
+            ->assertDontSee('Konfirmasi &amp; Checkout');
+    }
+
+    public function test_authenticated_customer_can_open_separate_checkout_page(): void
+    {
+        $customer = $this->customer();
+        $this->product();
+
+        $this->actingAs($customer, 'customer')
+            ->get(route('customer.checkout'))
+            ->assertOk()
+            ->assertSee('Checkout')
+            ->assertSee('Alamat tujuan')
+            ->assertSee('Kontak untuk pesanan')
+            ->assertSee('COD')
+            ->assertSee('E-Wallet')
+            ->assertSee('QRIS')
+            ->assertDontSee('Pilih layanan pengiriman')
+            ->assertSee($customer->email);
     }
 
     public function test_checkout_is_saved_and_visible_in_admin(): void
@@ -46,17 +66,20 @@ class CustomerCheckoutTest extends TestCase
         ]);
         $this->assertDatabaseHas('payments', [
             'order_id' => $order->id,
-            'method' => 'Transfer Bank',
+            'method' => 'E-Wallet',
             'status' => 'pending',
         ]);
 
-        $this->get(route('admin.orders.index'))
+        $admin = User::factory()->create();
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.orders.index'))
             ->assertOk()
             ->assertSee($order->order_number)
             ->assertSee('Maya Putri')
             ->assertSee('Rp 260.000');
 
-        $this->get(route('admin.dashboard'))
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee($order->order_number);
     }
@@ -112,13 +135,18 @@ class CustomerCheckoutTest extends TestCase
                 'color' => 'Merah',
                 'price' => 1,
             ]],
+            'buyer' => [
+                'name' => 'Maya Putri',
+                'email' => 'maya@example.test',
+            ],
             'shipping' => [
                 'phone' => '081234567890',
                 'city' => 'Yogyakarta',
                 'address' => 'Jalan Batik 10',
             ],
-            'payment_method' => 'Transfer Bank',
+            'payment_method' => 'E-Wallet',
             'total' => 1,
+            'terms_accepted' => true,
         ];
     }
 }
