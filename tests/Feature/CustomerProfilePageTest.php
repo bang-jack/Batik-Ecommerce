@@ -25,6 +25,7 @@ class CustomerProfilePageTest extends TestCase
             ->get(route('index'))
             ->assertOk()
             ->assertSee(route('customer.profile'), false)
+            ->assertSee('Maya Putri')
             ->assertDontSee('PROFIL PELANGGAN');
 
         $this->get(route('customer.profile'))

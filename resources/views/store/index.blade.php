@@ -71,12 +71,15 @@
                 @if($currentCustomer)
                     <a href="{{ route('customer.profile') }}"
                        class="flex items-center gap-2 px-2.5 sm:px-3.5 py-2 rounded-full border border-ruang-border bg-white hover:border-ruang-dark transition"
-                       aria-label="Buka halaman profil">
+                       aria-label="Buka profil {{ $currentCustomer['name'] }}">
                         <svg class="w-5 h-5 text-ruang-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <circle cx="12" cy="8" r="4"/>
                             <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
                         </svg>
-                        <span class="hidden md:inline text-xs font-bold">Profil</span>
+                        <span class="max-w-[76px] truncate text-xs font-bold sm:max-w-[110px]">
+                            <span class="sm:hidden">{{ $currentCustomer['first_name'] }}</span>
+                            <span class="hidden sm:inline">{{ $currentCustomer['name'] }}</span>
+                        </span>
                     </a>
                 @else
                     <button @click="handleUserIconClick()"
@@ -131,7 +134,7 @@
             <a @click="mobileMenuOpen = false" href="#cerita-ruang" class="block py-2.5 text-sm font-semibold">Cerita RUANG</a>
             <button @click="mobileMenuOpen = false; motifDrawerOpen = true" class="block py-2.5 text-sm font-semibold">Panduan motif</button>
             @if($currentCustomer)
-                <a @click="mobileMenuOpen = false" href="{{ route('customer.profile') }}" class="block py-2.5 text-sm font-bold text-ruang-accent">Profil Saya</a>
+                <a @click="mobileMenuOpen = false" href="{{ route('customer.profile') }}" class="block py-2.5 text-sm font-bold text-ruang-accent">{{ $currentCustomer['name'] }}</a>
             @else
                 <button @click="mobileMenuOpen = false; handleUserIconClick()" class="block py-2.5 text-sm font-bold text-ruang-accent">Masuk / Daftar Akun</button>
             @endif
