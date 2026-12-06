@@ -19,10 +19,11 @@
   $missing  = collect($fields)->filter(fn ($v) => blank($v))->keys();
 @endphp
 
-<main class="min-h-screen bg-ruang-bg px-4 py-8 sm:px-6 sm:py-12">
-  <div class="mx-auto max-w-5xl">
+<div class="min-h-screen bg-ruang-bg">
+  @include('store.partials.subpage-header')
 
-    <a href="{{ route('index') }}" class="inline-flex items-center gap-1 text-sm font-bold text-ruang-accent hover:underline">&larr; Kembali ke toko</a>
+<main class="px-4 py-8 sm:px-6 sm:py-10">
+  <div class="mx-auto max-w-5xl">
 
     {{-- Status & error --}}
     <div class="mt-4 space-y-3">
@@ -170,4 +171,5 @@
     </div>
   </div>
 </main>
+</div>
 @endsection

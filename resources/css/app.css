@@ -16,3 +16,26 @@
     --color-ruang-muted: #6E6A63;
     --color-ruang-border: #E5E0D8;
 }
+
+@layer base {
+    html,
+    body {
+        overflow-x: clip;
+    }
+}
+
+.order-star-rating label {
+    color: #D6D0C6;
+    cursor: pointer;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.order-star-rating label:hover,
+.order-star-rating label:hover ~ label,
+.order-star-rating input:checked ~ label {
+    color: #F59E0B;
+}
+
+.order-star-rating label:hover {
+    transform: scale(1.08);
+}

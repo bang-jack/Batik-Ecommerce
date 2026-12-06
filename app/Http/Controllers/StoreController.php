@@ -110,13 +110,13 @@ class StoreController extends Controller
                 'title' => 'Parang',
                 'origin' => 'Yogyakarta & Surakarta',
                 'meaning' => 'Garis diagonal berkesinambungan yang melambangkan ketangguhan, semangat pantang menyerah, dan gerak maju.',
-                'image' => asset('image/12.jpg'),
+                'image' => asset('image/6.webp'),
             ],
             'Kawung' => [
                 'title' => 'Kawung',
                 'origin' => 'Jawa Tengah',
                 'meaning' => 'Pola geometris buah kolang-kaling empat sisi yang melambangkan keseimbangan, kejernihan pikiran, dan pengendalian diri.',
-                'image' => asset('image/9.jpg'),
+                'image' => asset('image/10.jpeg'),
             ],
             'Batik Tulis' => [
                 'title' => 'Batik Tulis',

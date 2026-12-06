@@ -76,7 +76,7 @@ class ProductSeeder extends Seeder
                 'fit' => 'Relaxed Regular Fit',
                 'care' => 'Cuci lembut menggunakan tangan atau mesin mode delicate. Jemur terbalik agar motif tetap tajam.',
                 'description' => 'Kemeja batik berlengan pendek dengan pola kawung berwarna krem di atas kain sogan.',
-                'image_path' => 'image/9.jpg',
+                'image_path' => 'image/10.jpeg',
                 'sizes' => ['S', 'M', 'L', 'XL', 'XXL'],
                 'colorways' => [
                     ['name' => 'Putih Tulang / Tanah', 'hex' => '#D8CFC2'],
@@ -138,7 +138,7 @@ class ProductSeeder extends Seeder
                 'fit' => 'Model blangkon tradisional',
                 'care' => 'Cuci terpisah dengan air dingin dan deterjen lembut (lerak). Jemur di tempat teduh.',
                 'description' => 'Blangkon bermotif batik Modang dengan warna dasar hitam dan aksen sogan.',
-                'image_path' => 'image/8.jpg',
+                'image_path' => 'image/9.jpg',
                 'sizes' => ['S', 'M', 'L', 'XL'],
                 'colorways' => [
                     ['name' => 'Hitam Sogan', 'hex' => '#262626'],

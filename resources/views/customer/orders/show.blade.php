@@ -3,14 +3,30 @@
 @section('title', 'Detail Pesanan — RUANG.')
 
 @section('content')
-  <main class="min-h-screen bg-ruang-bg px-5 py-10">
-    <div class="max-w-3xl mx-auto">
-      <a href="{{ route('customer.orders.index') }}" class="text-sm font-bold text-ruang-accent">&larr; Riwayat Pesanan</a>
-      <div class="bg-white border border-ruang-border rounded-2xl p-6 sm:p-8 mt-5">
-        <div class="flex flex-wrap justify-between gap-3 border-b border-ruang-border pb-5">
-          <div><p class="text-xs text-ruang-muted">Nomor pesanan</p><h1 class="text-2xl font-black">{{ $order->order_number }}</h1></div>
-          <span class="h-fit rounded-full bg-ruang-surface px-3 py-1 text-xs font-bold">{{ ucfirst($order->status) }}</span>
-        </div>
+  @php
+    $statusMap = [
+      'pending' => ['label' => 'Menunggu Konfirmasi', 'class' => 'bg-amber-50 text-amber-800 border-amber-200'],
+      'processing' => ['label' => 'Sedang Diproses', 'class' => 'bg-blue-50 text-blue-800 border-blue-200'],
+      'shipped' => ['label' => 'Dalam Pengiriman', 'class' => 'bg-indigo-50 text-indigo-800 border-indigo-200'],
+      'delivered' => ['label' => 'Diterima', 'class' => 'bg-emerald-50 text-emerald-800 border-emerald-200'],
+      'completed' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-800 border-emerald-200'],
+      'done' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-800 border-emerald-200'],
+      'cancelled' => ['label' => 'Dibatalkan', 'class' => 'bg-red-50 text-red-700 border-red-200'],
+    ];
+    $badge = $statusMap[$order->status] ?? ['label' => ucfirst($order->status), 'class' => 'bg-ruang-surface text-ruang-dark border-ruang-border'];
+  @endphp
+
+  <div class="min-h-screen bg-ruang-bg">
+    @include('store.partials.subpage-header')
+
+    <main class="px-4 py-8 sm:px-6 sm:py-10">
+      <div class="max-w-3xl mx-auto">
+        <a href="{{ route('customer.orders.index') }}" class="text-sm font-bold text-ruang-accent hover:underline">&larr; Riwayat Pesanan</a>
+        <div class="bg-white border border-ruang-border rounded-2xl p-6 sm:p-8 mt-4 shadow-xs">
+          <div class="flex flex-wrap justify-between gap-3 border-b border-ruang-border pb-5">
+            <div><p class="text-xs text-ruang-muted">Nomor pesanan</p><h1 class="text-2xl font-black">{{ $order->order_number }}</h1></div>
+            <span class="h-fit rounded-full border px-3 py-1 text-xs font-bold {{ $badge['class'] }}">{{ $badge['label'] }}</span>
+          </div>
         <section class="py-5 border-b border-ruang-border">
           <h2 class="font-black mb-2">Pengiriman</h2>
           <p class="text-sm text-ruang-muted">{{ $order->shipping_address ?: 'Alamat tidak tersedia' }}</p>
@@ -64,10 +80,11 @@
               <label class="block text-xs font-bold mb-1" for="order-feedback-message">Pesan feedback</label>
               <textarea id="order-feedback-message" name="message" rows="4" minlength="10" maxlength="2000" required class="w-full rounded-lg border border-ruang-border px-3 py-3 text-sm" placeholder="Bagaimana kualitas produk, kemasan, atau pengalaman pengirimannya?"></textarea>
               <button class="mt-4 rounded-xl bg-ruang-dark px-5 py-3 text-sm font-bold text-white">Kirim Feedback Pesanan</button>
-            </form>
-          </section>
-        @endif
+              </form>
+            </section>
+          @endif
+        </div>
       </div>
-    </div>
-  </main>
+    </main>
+  </div>
 @endsection
