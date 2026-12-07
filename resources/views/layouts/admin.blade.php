@@ -226,7 +226,7 @@
             </a>
             <ul id="admin-pages" class="collapse dropdown-nav {{ $contentOpen ? 'show' : '' }}">
               <li><a href="{{ route('admin.pages.index') }}" class="{{ request()->routeIs('admin.pages.*') ? 'active' : '' }}">Halaman Statis</a></li>
-              <li><a href="{{ route('admin.articles.index') }}" class="{{ request()->routeIs('admin.articles.*') ? 'active' : '' }}">Artikel</a></li>
+              <!-- <li><a href="{{ route('admin.articles.index') }}" class="{{ request()->routeIs('admin.articles.*') ? 'active' : '' }}">Artikel</a></li> -->
               <li><a href="{{ route('admin.banners.index') }}" class="{{ request()->routeIs('admin.banners.*') ? 'active' : '' }}">Banner</a></li>
               <li><a href="{{ route('admin.testimonials.index') }}" class="{{ request()->routeIs('admin.testimonials.*') ? 'active' : '' }}">Feedback &amp; Testimoni</a></li>
             </ul>

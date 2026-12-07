@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
 use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -45,6 +46,44 @@ class AdminProductCrudTest extends TestCase
             ->assertOk()
             ->assertSee('Tas Batik Modern')
             ->assertSee('Kawung');
+    }
+
+    public function test_product_colorways_can_be_entered_as_names_without_hex_codes(): void
+    {
+        $this->actingAs(User::factory()->create(), 'admin');
+        Storage::fake('public');
+        $this->get(route('admin.products.create'))
+            ->assertOk()
+            ->assertSee('Masukkan satu nama warna per baris.')
+            ->assertDontSee('#RRGGBB');
+
+        $category = Category::create([
+            'name' => 'Aksesori',
+            'slug' => 'aksesori',
+        ]);
+
+        $this->post(route('admin.products.store'), $this->productData($category, [
+            'colorways' => "Hitam Sogan\nBiru Nila",
+            'image' => UploadedFile::fake()->image('produk.jpg'),
+        ]))->assertRedirect(route('admin.products.index'));
+
+        $product = Product::where('name', 'Produk Batik Uji')->firstOrFail();
+        $this->assertSame([
+            ['name' => 'Hitam Sogan', 'hex' => '#262322'],
+            ['name' => 'Biru Nila', 'hex' => '#1F3A52'],
+        ], $product->colorways);
+    }
+
+    public function test_uploaded_product_image_url_uses_the_application_base_path(): void
+    {
+        $this->app['url']->forceRootUrl('http://localhost/lomba2/public');
+
+        $product = new Product(['image_path' => 'products/example.png']);
+
+        $this->assertSame(
+            'http://localhost/lomba2/public/storage/products/example.png',
+            $product->image_url
+        );
     }
 
     public function test_product_can_be_updated_and_removed_from_customer_catalog(): void

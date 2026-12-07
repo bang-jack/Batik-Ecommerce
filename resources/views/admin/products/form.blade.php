@@ -12,8 +12,11 @@
     $materialOptions = ['Katun', 'Katun Primisima', 'Katun Primisima Grade A', 'Katun Combed 24s', 'Katun Twill', 'Katun-Rayon', 'Sutera', 'Linen', 'Polyester', 'Batik'];
     $fitOptions = ['Regular Fit', 'Slim Fit', 'Relaxed Fit', 'Loose Fit', 'Oversized Fit', 'Boxy Fit', 'Tailored Fit', 'Kemeja Traditional', 'Model Tradisional'];
     $colorwaysInput = old('colorways', $product
-        ? collect($product->colorways ?? [])->map(fn ($colorway) => $colorway['name'].'|'.$colorway['hex'])->implode("\n")
-        : "Hitam Sogan|#262322");
+        ? collect($product->colorways ?? [])->pluck('name')->implode("\n")
+        : 'Hitam Sogan');
+    $colorwaysInput = collect(preg_split('/\r\n|\r|\n/', $colorwaysInput))
+        ->map(fn ($line) => trim(explode('|', $line, 2)[0]))
+        ->implode("\n");
     $extraTags = $product
         ? array_filter($product->tags ?? [], fn ($tag) => $tag !== $product->category?->name)
         : [];
@@ -140,8 +143,8 @@
             <div class="col-md-6">
               <div class="input-style-1">
                 <label for="colorways">Pilihan warna</label>
-                <textarea id="colorways" name="colorways" rows="3" placeholder="Hitam Sogan|#262322" required>{{ $colorwaysInput }}</textarea>
-                <small class="text-muted">Satu warna per baris, format Nama|#RRGGBB.</small>
+                <textarea id="colorways" name="colorways" rows="3" placeholder="Contoh: Hitam Sogan" required>{{ $colorwaysInput }}</textarea>
+                <small class="text-muted">Masukkan satu nama warna per baris.</small>
                 @error('colorways')<small class="text-danger d-block">{{ $message }}</small>@enderror
               </div>
             </div>

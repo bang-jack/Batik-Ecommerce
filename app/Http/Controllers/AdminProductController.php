@@ -115,6 +115,8 @@ class AdminProductController extends Controller
             ]);
         }
 
+        $existingColorways = collect($product?->colorways ?? [])
+            ->keyBy(fn ($colorway) => mb_strtolower($colorway['name']));
         $colorways = [];
         $colorwayLines = array_filter(array_map(
             'trim',
@@ -123,13 +125,16 @@ class AdminProductController extends Controller
 
         foreach ($colorwayLines as $line) {
             $parts = array_map('trim', explode('|', $line, 2));
-            if (count($parts) !== 2 || $parts[0] === '' || ! preg_match('/^#[0-9a-fA-F]{6}$/', $parts[1])) {
+            $name = $parts[0];
+            $hex = $parts[1] ?? $existingColorways->get(mb_strtolower($name))['hex'] ?? $this->colorHexForName($name);
+
+            if ($name === '' || (isset($parts[1]) && ! preg_match('/^#[0-9a-fA-F]{6}$/', $parts[1]))) {
                 throw ValidationException::withMessages([
-                    'colorways' => 'Gunakan format satu warna per baris: Nama warna|#RRGGBB.',
+                    'colorways' => 'Masukkan satu nama warna per baris.',
                 ]);
             }
 
-            $colorways[] = ['name' => $parts[0], 'hex' => $parts[1]];
+            $colorways[] = ['name' => $name, 'hex' => $hex];
         }
 
         if ($colorways === []) {
@@ -165,6 +170,39 @@ class AdminProductController extends Controller
             'sizes' => $sizes,
             'is_active' => $request->boolean('is_active'),
         ];
+    }
+
+    private function colorHexForName(string $name): string
+    {
+        $name = mb_strtolower($name);
+        $colorMap = [
+            'hitam' => '#262322',
+            'arang' => '#262322',
+            'malam' => '#181818',
+            'sogan' => '#8A5A36',
+            'cokelat' => '#8A5A36',
+            'tanah' => '#8A5A36',
+            'terakota' => '#A64B2A',
+            'indigo' => '#1B2E4B',
+            'nila' => '#1F3A52',
+            'biru' => '#1F3A52',
+            'putih' => '#D8CFC2',
+            'gading' => '#D8CFC2',
+            'krem' => '#D8CFC2',
+            'pasir' => '#C9B79C',
+            'merah' => '#CC3344',
+            'hijau' => '#2F6B4F',
+            'kuning' => '#E0B323',
+            'abu' => '#808080',
+        ];
+
+        foreach ($colorMap as $keyword => $hex) {
+            if (str_contains($name, $keyword)) {
+                return $hex;
+            }
+        }
+
+        return '#8A5A36';
     }
 
     private function uniqueSlug(string $name, ?Product $product): string
