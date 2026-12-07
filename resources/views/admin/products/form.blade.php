@@ -24,11 +24,11 @@
 
   <div class="title-wrapper pt-30 mb-20">
     <div class="row align-items-center">
-      <div class="col-md-8">
+      <div class="col-12">
         <h2>{{ $product ? 'Edit Produk' : 'Tambah Produk Baru' }}</h2>
         <p class="text-muted mb-0">Informasi ini dipakai langsung pada kartu dan detail produk di katalog customer.</p>
       </div>
-      <div class="col-md-4 text-md-end mt-2 mt-md-0">
+      <div class="col-12 text-md-end mt-2 mt-md-0">
         <div class="dashboard-breadcrumb">
           Produk <span class="sep">/</span> <span class="active">{{ $product ? 'Edit' : 'Tambah' }}</span>
         </div>
@@ -44,32 +44,32 @@
 
     <div class="row">
       {{-- Kolom Kiri: Detail Utama Produk --}}
-      <div class="col-lg-8">
+      <div class="col-12">
         <div class="card-style mb-30">
           <h6 class="mb-3 pb-2 border-bottom" style="color: #1a2142; font-weight: 600;">Informasi Dasar Produk</h6>
           <div class="row">
-            <div class="col-md-6">
+            <div class="col-12">
               <div class="input-style-1">
                 <label for="name">Nama produk</label>
                 <input id="name" name="name" value="{{ old('name', $product?->name) }}" placeholder="Contoh: Kemeja Batik Kawung" required />
                 @error('name')<small class="text-danger">{{ $message }}</small>@enderror
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-12">
               <div class="input-style-1">
                 <label for="subtitle">Subjudul kartu</label>
                 <input id="subtitle" name="subtitle" value="{{ old('subtitle', $product?->subtitle) }}" placeholder="Contoh: Kemeja lengan pendek dengan motif kawung" />
                 @error('subtitle')<small class="text-danger">{{ $message }}</small>@enderror
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-12">
               <div class="input-style-1">
                 <label for="motif">Motif</label>
                 <input id="motif" name="motif" value="{{ old('motif', $product?->motif) }}" placeholder="Contoh: Kawung, Parang, Sekar Jagad" required />
                 @error('motif')<small class="text-danger">{{ $message }}</small>@enderror
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-12">
               <div class="input-style-1">
                 <label for="origin">Nama brand / merek</label>
                 <input id="origin" name="origin" value="{{ old('origin', $product?->origin) }}" placeholder="Contoh: RUANG. Batik" required />
@@ -89,7 +89,7 @@
         <div class="card-style mb-30">
           <h6 class="mb-3 pb-2 border-bottom" style="color: #1a2142; font-weight: 600;">Spesifikasi Bahan &amp; Variasi</h6>
           <div class="row">
-            <div class="col-md-6">
+            <div class="col-12">
               <div class="input-style-1">
                 <label for="material">Bahan kain</label>
                 <select id="material" name="material" required>
@@ -104,7 +104,7 @@
                 @error('material')<small class="text-danger">{{ $message }}</small>@enderror
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-12">
               <div class="input-style-1">
                 <label for="fit">Potongan / fit</label>
                 <select id="fit" name="fit" required>
@@ -126,7 +126,7 @@
                 @error('care')<small class="text-danger">{{ $message }}</small>@enderror
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-12">
               <div class="input-style-1">
                 <label>Ukuran tersedia</label>
                 <div class="d-flex flex-wrap gap-2" id="size-options">
@@ -140,7 +140,7 @@
                 @error('sizes')<small class="text-danger d-block">{{ $message }}</small>@enderror
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-12">
               <div class="input-style-1">
                 <label for="colorways">Pilihan warna</label>
                 <textarea id="colorways" name="colorways" rows="3" placeholder="Contoh: Hitam Sogan" required>{{ $colorwaysInput }}</textarea>
@@ -153,7 +153,7 @@
       </div>
 
       {{-- Kolom Kanan: Kategori, Harga, Stok & Gambar --}}
-      <div class="col-lg-4">
+      <div class="col-12">
         <div class="card-style mb-30">
           <h6 class="mb-3 pb-2 border-bottom" style="color: #1a2142; font-weight: 600;">Organisasi &amp; Harga</h6>
           <div class="input-style-1">
