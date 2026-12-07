@@ -40,7 +40,9 @@
           </div>
           <div class="d-flex justify-content-between pt-2">
             <span class="text-muted text-sm">Waktu Server</span>
-            <strong class="text-sm" style="color: #1a2142;">{{ now()->format('d M Y, H:i') }}</strong>
+            <strong class="text-sm" style="color: #1a2142;">
+    {{ now()->timezone('Asia/Jakarta')->format('d M Y, H:i') }}
+</strong>
           </div>
         </div>
       </div>
