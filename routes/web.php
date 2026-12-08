@@ -43,17 +43,29 @@ Route::middleware('guest')->group(function () {
 
 });
 
-Route::middleware('auth:customer')->group(function () {
+Route::middleware('auth:customer')->name('customer.')->group(function () {
     // Route::get('index', PagesController::class)->name('index');
-    Route::get('/checkout', [CustomerOrderController::class, 'checkout'])->name('customer.checkout');
-    Route::post('/checkout/orders', [CustomerOrderController::class, 'store'])->name('customer.orders.store');
-    Route::get('/akun/profil', [CustomerPortalController::class, 'profile'])->name('customer.profile');
-    Route::put('/akun/profil', [CustomerPortalController::class, 'updateProfile'])->name('customer.profile.update');
-    Route::get('/akun/pesanan', [CustomerPortalController::class, 'orders'])->name('customer.orders.index');
-    Route::get('/akun/pesanan/{order}', [CustomerPortalController::class, 'showOrder'])->name('customer.orders.show');
-    Route::post('/akun/testimoni', [CustomerFeedbackController::class, 'store'])->name('customer.testimonials.store');
-    Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('customer.logout');
+    Route::get('/checkout', [CustomerOrderController::class, 'checkout'])->name('checkout');
+    Route::post('/checkout/orders', [CustomerOrderController::class, 'store'])->name('orders.store');
+    Route::get('/akun/profil', [CustomerPortalController::class, 'profile'])->name('profile');
+    Route::put('/akun/profil', [CustomerPortalController::class, 'updateProfile'])->name('profile.update');
+    Route::get('/akun/pesanan', [CustomerPortalController::class, 'orders'])->name('orders.index');
+    Route::get('/akun/pesanan/{order}', [CustomerPortalController::class, 'showOrder'])->name('orders.show');
+    Route::post('/akun/testimoni', [CustomerFeedbackController::class, 'store'])->name('testimonials.store');
+    Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
     // Put customer-only pages/actions here, e.g. checkout or order history
+
+
+    Route::get('/shipping/destinations', [CustomerOrderController::class, 'searchDestination'])
+        ->middleware('throttle:30,1')->name('shipping.destinations');
+    Route::post('/shipping/options', [CustomerOrderController::class, 'shippingOptions'])
+        ->middleware('throttle:20,1')->name('shipping.options');
+
+    Route::get('/orders', [CustomerOrderController::class, 'index'])->name('orders.index');
+    Route::post('/orders', [CustomerOrderController::class, 'store'])->name('orders.store');
+    Route::get('/orders/{order}', [CustomerOrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/cancel', [CustomerOrderController::class, 'cancel'])->name('orders.cancel');
+
 });
 
 Route::prefix('admin')->
