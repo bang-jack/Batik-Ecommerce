@@ -4,9 +4,12 @@ namespace App\Integrations\RajaOngkir;
 
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
 
 class ShippingService
 {
+    public const ALLOWED_TYPES = ['calculate_reguler', 'calculate_cargo'];
+
     private function client(): PendingRequest
     {
         return Http::baseUrl(config('rajaongkir.shipping.base_url'))
@@ -70,5 +73,36 @@ class ShippingService
             ])
             ->throw()
             ->json();
+    }
+
+    public function getValidatedShippingCost(
+        array $params,
+        string $courier,
+        string $service
+    ): array {
+        $response = $this->calculatePrice($params);
+
+        $data = $response['data'] ?? [];
+
+        // Flatten all available shipping categories.
+        $options = collect(self::ALLOWED_TYPES)->flatMap(fn ($type) => $data[$type] ?? []);
+
+        $selected = $options->first(function ($option) use (
+            $courier,
+            $service
+        ) {
+            return strtoupper($option['shipping_name'] ?? '') ===
+                    strtoupper($courier)
+                && strtoupper($option['service_name'] ?? '') ===
+                    strtoupper($service);
+        });
+
+        if (!$selected) {
+            throw ValidationException::withMessages([
+                'shipping' => 'Layanan pengiriman tidak tersedia. Silakan pilih layanan lain.',
+            ]);
+        }
+
+        return $selected;
     }
 }
