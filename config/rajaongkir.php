@@ -15,6 +15,8 @@
 
         'timeout' => env('RAJAONGKIR_TIMEOUT', 30),
 
+        'weight_unit' => env('RAJAONGKIR_WEIGHT_UNIT', 'kg'),   // 'kg' atau 'gram'
+
         'origin' => [
             'destination_id' => env('STORE_ORIGIN_DESTINATION_ID'),
             'address' => env('STORE_ORIGIN_ADDRESS'),
