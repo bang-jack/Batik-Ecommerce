@@ -231,33 +231,149 @@
               <h2 class="mt-1 text-lg font-black sm:text-xl">Pilih metode pembayaran</h2>
             </div>
 
-            <div class="grid gap-3 sm:grid-cols-3">
-              <label class="flex cursor-pointer flex-col justify-between rounded-xl border p-4 transition"
-                     :class="paymentMethod === 'COD' ? 'border-ruang-dark bg-ruang-bg ring-1 ring-ruang-dark' : 'border-ruang-border hover:border-ruang-accent'">
-                <div class="flex items-start justify-between gap-2">
-                  <strong class="text-sm">COD</strong>
-                  <input type="radio" name="payment-method" value="COD" x-model="paymentMethod" class="mt-0.5 accent-ruang-accent">
-                </div>
-                <small class="mt-2 block text-xs leading-relaxed text-ruang-muted">Bayar tunai saat paket diterima.</small>
-              </label>
 
-              <label class="flex cursor-pointer flex-col justify-between rounded-xl border p-4 transition"
-                     :class="paymentMethod === 'E-Wallet' ? 'border-ruang-dark bg-ruang-bg ring-1 ring-ruang-dark' : 'border-ruang-border hover:border-ruang-accent'">
-                <div class="flex items-start justify-between gap-2">
-                  <strong class="text-sm">E-Wallet</strong>
-                  <input type="radio" name="payment-method" value="E-Wallet" x-model="paymentMethod" class="mt-0.5 accent-ruang-accent">
-                </div>
-                <small class="mt-2 block text-xs leading-relaxed text-ruang-muted">Pembayaran via dompet digital.</small>
-              </label>
+            <div
+                x-data="{
+                    methods: @js($methods_data),
+                    selectedMethod: null,
+                    isOpen: false,
 
-              <label class="flex cursor-pointer flex-col justify-between rounded-xl border p-4 transition"
-                     :class="paymentMethod === 'QRIS' ? 'border-ruang-dark bg-ruang-bg ring-1 ring-ruang-dark' : 'border-ruang-border hover:border-ruang-accent'">
-                <div class="flex items-start justify-between gap-2">
-                  <strong class="text-sm">QRIS</strong>
-                  <input type="radio" name="payment-method" value="QRIS" x-model="paymentMethod" class="mt-0.5 accent-ruang-accent">
+                    selectMethod(method) {
+                        this.selectedMethod = method;
+                        this.isOpen = false;
+                    }
+                }"
+                class="relative"
+            >
+                {{-- Selected Method Preview --}}
+                <label class="mb-2 block text-sm font-medium text-ruang-dark">
+                    Metode Pembayaran
+                </label>
+
+                <button
+                    type="button"
+                    @click="isOpen = !isOpen"
+                    @click.outside="isOpen = false"
+                    class="flex w-full items-center justify-between rounded-xl border border-ruang-border bg-white p-4 text-left transition hover:border-ruang-accent"
+                    :class="isOpen ? 'border-ruang-dark ring-1 ring-ruang-dark' : ''"
+                >
+                    <div class="flex items-center gap-3">
+
+                        {{-- Selected Logo --}}
+                        <template x-if="selectedMethod">
+                            <img
+                                :src="selectedMethod.logo_url"
+                                :alt="selectedMethod.display_name"
+                                class="h-10 w-10 rounded-lg object-contain"
+                            >
+                        </template>
+
+                        {{-- Placeholder --}}
+                        <template x-if="!selectedMethod">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-ruang-bg">
+                                <span class="text-xs text-ruang-muted">PAY</span>
+                            </div>
+                        </template>
+
+                        {{-- Selected Name --}}
+                        <div>
+                            <p
+                                class="text-sm font-semibold text-ruang-dark"
+                                x-text="selectedMethod?.display_name ?? 'Pilih metode pembayaran'"
+                            ></p>
+
+                            <p
+                                class="text-xs text-ruang-muted"
+                                x-text="selectedMethod ? selectedMethod.payment_type.toUpperCase() : 'Belum dipilih'"
+                            ></p>
+                        </div>
+                    </div>
+
+                    <svg
+                        class="h-5 w-5 text-ruang-muted transition"
+                        :class="isOpen ? 'rotate-180' : ''"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M19 9l-7 7-7-7"
+                        />
+                    </svg>
+                </button>
+
+                {{-- Dropdown Options --}}
+                <div
+                    x-show="isOpen"
+                    x-transition
+                    @click.outside="isOpen = false"
+                    class="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-ruang-border bg-white shadow-lg"
+                    style="display: none;"
+                >
+                    <template x-for="method in methods" :key="method.payment_type + method.bank_code">
+
+                        <button
+                            type="button"
+                            @click="selectMethod(method)"
+                            class="flex w-full items-center justify-between border-b border-ruang-border p-4 text-left transition last:border-0 hover:bg-ruang-bg"
+                            :class="selectedMethod === method ? 'bg-ruang-bg' : ''"
+                        >
+                            <div class="flex items-center gap-3">
+
+                                <img
+                                    :src="method.logo_url"
+                                    :alt="method.display_name"
+                                    class="h-10 w-10 rounded-lg object-contain"
+                                >
+
+                                <div>
+                                    <p
+                                        class="text-sm font-semibold text-ruang-dark"
+                                        x-text="method.display_name"
+                                    ></p>
+
+                                    <p
+                                        class="text-xs text-ruang-muted"
+                                        x-text="method.payment_type.toUpperCase()"
+                                    ></p>
+                                </div>
+                            </div>
+
+                            <svg
+                                x-show="selectedMethod === method"
+                                class="h-5 w-5 text-ruang-accent"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M5 13l4 4L19 7"
+                                />
+                            </svg>
+                        </button>
+
+                    </template>
                 </div>
-                <small class="mt-2 block text-xs leading-relaxed text-ruang-muted">Pindai kode QR instan.</small>
-              </label>
+
+                <input
+                    type="hidden"
+                    name="payment_type"
+                    :value="selectedMethod?.payment_type ?? ''"
+                    required
+                >
+
+                <input
+                    type="hidden"
+                    name="channel_code"
+                    :value="selectedMethod?.bank_code ?? ''"
+                >
+
             </div>
 
             <p x-show="paymentMethod !== 'COD'" class="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
