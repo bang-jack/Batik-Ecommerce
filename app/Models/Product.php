@@ -31,6 +31,7 @@ class Product extends Model
         'colorways',
         'sizes',
         'is_active',
+        'weight_gram'
     ];
 
     protected function casts(): array

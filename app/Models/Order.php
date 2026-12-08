@@ -23,6 +23,15 @@ class Order extends Model
         'shipping_cost',
         'total_amount',
         'placed_at',
+
+        'destination_id',
+        'recipient_name',
+        'shipping_courier',
+        'shipping_service',
+        'shipping_cashback',
+        'shipping_etd',
+        'cancelled_at',
+        'cancel_reason'
     ];
 
     protected function casts(): array
@@ -33,6 +42,7 @@ class Order extends Model
             'total_amount' => 'decimal:2',
             'placed_at' => 'datetime',
             'shipped_at' => 'datetime',
+            'cancelled_at' => 'datetime'
         ];
     }
 
