@@ -41,6 +41,21 @@
           @endforeach
         </section>
         <div class="pt-4 flex justify-between font-black"><span>Total pembayaran</span><span>Rp {{ number_format((float) $order->total_amount, 0, ',', '.') }}</span></div>
+
+        @if(session('success'))<p class="mt-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700">{{ session('success') }}</p>@endif
+        @if($errors->any())<p class="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</p>@endif
+
+        <div class="mt-2 flex justify-between text-sm text-ruang-muted">
+        <span>Ongkir ({{ $order->shipping_courier }} {{ $order->shipping_service }})</span>
+        <span>Rp {{ number_format((float) $order->shipping_cost, 0, ',', '.') }}</span>
+        </div>
+
+        @if($order->status === 'pending')
+        <form method="POST" action="{{ route('customer.orders.cancel', $order) }}" onsubmit="return confirm('Batalkan pesanan ini?')" class="mt-6">
+            @csrf
+            <button class="rounded-xl border border-red-200 px-5 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50">Batalkan Pesanan</button>
+        </form>
+        @endif
         @foreach($order->payments as $payment)<p class="text-xs text-ruang-muted mt-2">Pembayaran: {{ $payment->method }} &middot; {{ ucfirst($payment->status) }}</p>@endforeach
 
         @if(in_array($order->status, ['shipped', 'delivered', 'completed', 'done'], true))

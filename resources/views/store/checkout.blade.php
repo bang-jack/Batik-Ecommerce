@@ -64,8 +64,8 @@
 
         <div class="mt-6 space-y-2.5 rounded-xl bg-ruang-bg p-4 text-sm">
           <div class="flex items-center justify-between">
-            <span class="text-ruang-muted">Metode pembayaran</span>
-            <strong class="text-ruang-dark" x-text="orderResult.payment_method"></strong>
+            <span class="text-ruang-muted">Status</span>
+            <strong>Menunggu pembayaran</strong>
           </div>
           <div class="flex items-center justify-between border-t border-ruang-border pt-2.5">
             <span class="text-ruang-muted">Total pembayaran</span>
@@ -165,56 +165,58 @@
               </label>
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2">
-              <label class="block text-sm font-semibold">
-                Provinsi <span class="text-red-600">*</span>
-                <input type="text" x-model="shipping.province" required maxlength="100" autocomplete="address-level1"
-                       placeholder="Contoh: DI Yogyakarta"
-                       class="mt-1.5 w-full rounded-xl border border-ruang-border bg-white px-4 py-2.5 text-sm font-normal outline-none transition focus:border-ruang-accent focus:ring-2 focus:ring-ruang-accent/15">
-              </label>
+            <div class="space-y-4">
+                <div class="relative" @click.outside="destinationResults = []">
+                    <label class="block text-sm font-semibold">
+                    Kelurahan / Kecamatan / Kode Pos <span class="text-red-600">*</span>
+                    <input type="text" x-model="destinationQuery" @input.debounce.400ms="searchDestination()" autocomplete="off"
+                            placeholder="Ketik min. 3 huruf, contoh: caturtunggal atau 55281"
+                            class="mt-1.5 w-full rounded-xl border border-ruang-border bg-white px-4 py-2.5 text-sm font-normal outline-none transition focus:border-ruang-accent focus:ring-2 focus:ring-ruang-accent/15">
+                    </label>
+                    <p x-show="searchingDestination" class="mt-1 text-xs text-ruang-muted">Mencari lokasi...</p>
+                    <p x-show="destinationError" x-text="destinationError" class="mt-1 text-xs text-red-700"></p>
+                    <p x-show="shipping.destination" class="mt-1 text-xs font-semibold text-green-700">✓ Tujuan dipilih</p>
+                    <ul x-show="destinationResults.length" class="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-ruang-border bg-white shadow-lg">
+                    <template x-for="d in destinationResults" :key="d.id">
+                        <li><button type="button" @click="selectDestination(d)" class="w-full px-4 py-2.5 text-left text-sm hover:bg-ruang-bg" x-text="d.label"></button></li>
+                    </template>
+                    </ul>
+                </div>
 
-              <label class="block text-sm font-semibold">
-                Kota / Kabupaten <span class="text-red-600">*</span>
-                <input type="text" x-model="shipping.city" required maxlength="150" autocomplete="address-level2"
-                       placeholder="Contoh: Kab. Sleman"
-                       class="mt-1.5 w-full rounded-xl border border-ruang-border bg-white px-4 py-2.5 text-sm font-normal outline-none transition focus:border-ruang-accent focus:ring-2 focus:ring-ruang-accent/15">
-              </label>
+                <label class="block text-sm font-semibold">
+                    Alamat lengkap (Jalan, No. Rumah, RT/RW, Blok) <span class="text-red-600">*</span>
+                    <textarea x-model="shipping.street" required maxlength="1000" rows="3" autocomplete="street-address"
+                            placeholder="Contoh: Jl. Kaliurang KM 6,5 No. 14, RT 03/RW 02"
+                            class="mt-1.5 w-full resize-y rounded-xl border border-ruang-border bg-white px-4 py-2.5 text-sm font-normal outline-none transition focus:border-ruang-accent focus:ring-2 focus:ring-ruang-accent/15"></textarea>
+                </label>
 
-              <label class="block text-sm font-semibold">
-                Kecamatan <span class="text-red-600">*</span>
-                <input type="text" x-model="shipping.district" required maxlength="100"
-                       placeholder="Contoh: Depok"
-                       class="mt-1.5 w-full rounded-xl border border-ruang-border bg-white px-4 py-2.5 text-sm font-normal outline-none transition focus:border-ruang-accent focus:ring-2 focus:ring-ruang-accent/15">
-              </label>
+                <label class="block text-sm font-semibold">
+                    Patokan / Catatan untuk kurir <span class="font-normal text-ruang-muted">(opsional)</span>
+                    <input type="text" x-model="shipping.landmark" maxlength="255"
+                        class="mt-1.5 w-full rounded-xl border border-ruang-border bg-white px-4 py-2.5 text-sm font-normal outline-none transition focus:border-ruang-accent focus:ring-2 focus:ring-ruang-accent/15">
+                </label>
 
-              <label class="block text-sm font-semibold">
-                Kelurahan / Desa <span class="text-red-600">*</span>
-                <input type="text" x-model="shipping.subdistrict" required maxlength="100"
-                       placeholder="Contoh: Caturtunggal"
-                       class="mt-1.5 w-full rounded-xl border border-ruang-border bg-white px-4 py-2.5 text-sm font-normal outline-none transition focus:border-ruang-accent focus:ring-2 focus:ring-ruang-accent/15">
-              </label>
-
-              <label class="block text-sm font-semibold sm:col-span-2">
-                Kode Pos <span class="text-red-600">*</span>
-                <input type="text" x-model="shipping.postalCode" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code"
-                       @input="shipping.postalCode = shipping.postalCode.replace(/\D/g, '').slice(0, 5)"
-                       placeholder="5 digit kode pos (contoh: 55281)"
-                       class="mt-1.5 w-full rounded-xl border border-ruang-border bg-white px-4 py-2.5 text-sm font-normal outline-none transition focus:border-ruang-accent focus:ring-2 focus:ring-ruang-accent/15 sm:max-w-xs">
-              </label>
-
-              <label class="block text-sm font-semibold sm:col-span-2">
-                Alamat lengkap (Jalan, No. Rumah, RT/RW, Blok) <span class="text-red-600">*</span>
-                <textarea x-model="shipping.street" required maxlength="1000" rows="3" autocomplete="street-address"
-                          placeholder="Contoh: Jl. Kaliurang KM 6,5 No. 14, RT 03/RW 02, Perumahan Griya Indah Blok B2"
-                          class="mt-1.5 w-full resize-y rounded-xl border border-ruang-border bg-white px-4 py-2.5 text-sm font-normal outline-none transition focus:border-ruang-accent focus:ring-2 focus:ring-ruang-accent/15"></textarea>
-              </label>
-
-              <label class="block text-sm font-semibold sm:col-span-2">
-                Patokan / Catatan untuk kurir <span class="font-normal text-ruang-muted">(opsional)</span>
-                <input type="text" x-model="shipping.landmark" maxlength="255"
-                       placeholder="Contoh: Rumah pagar hitam sebelah apotek, titip ke satpam jika tidak di tempat"
-                       class="mt-1.5 w-full rounded-xl border border-ruang-border bg-white px-4 py-2.5 text-sm font-normal outline-none transition focus:border-ruang-accent focus:ring-2 focus:ring-ruang-accent/15">
-              </label>
+                {{-- Layanan pengiriman --}}
+                <div x-show="shipping.destination">
+                    <p class="text-sm font-semibold">Layanan pengiriman <span class="text-red-600">*</span></p>
+                    <p x-show="loadingOptions" class="mt-1 text-xs text-ruang-muted">Menghitung ongkos kirim...</p>
+                    <p x-show="optionsError" x-text="optionsError" class="mt-1 text-xs text-red-700"></p>
+                    <div class="mt-2 grid gap-2">
+                    <template x-for="opt in shippingOptions" :key="opt.courier + opt.service">
+                        <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 text-sm"
+                            :class="isSelectedOption(opt) ? 'border-ruang-dark ring-1 ring-ruang-dark' : 'border-ruang-border'">
+                        <span class="flex items-center gap-2.5">
+                            <input type="radio" name="shipping_option" class="accent-ruang-accent" :checked="isSelectedOption(opt)" @change="shipping.option = opt">
+                            <span>
+                            <strong x-text="opt.courier"></strong> <span class="text-ruang-muted" x-text="opt.service"></span>
+                            <span class="block text-xs text-ruang-muted" x-text="opt.etd ? 'Estimasi ' + opt.etd : ''"></span>
+                            </span>
+                        </span>
+                        <strong x-text="formatRupiah(opt.cost)"></strong>
+                        </label>
+                    </template>
+                    </div>
+                </div>
             </div>
 
             {{-- Preview Ringkasan Alamat --}}
@@ -240,6 +242,7 @@
 
                     selectMethod(method) {
                         this.selectedMethod = method;
+                        this.payment.method = method;   // state induk (checkoutPage)
                         this.isOpen = false;
                     }
                 }"
@@ -279,7 +282,7 @@
                         <div>
                             <p
                                 class="text-sm font-semibold text-ruang-dark"
-                                x-text="selectedMethod?.display_name ?? 'Pilih metode pembayaran'"
+                                x-text="selectedMethod?.display_name ?? 'Pilih metode pembayaran (opsional)'"
                             ></p>
 
                             <p
@@ -376,8 +379,8 @@
 
             </div>
 
-            <p x-show="paymentMethod !== 'COD'" class="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
-              Catatan: Pilihan E-Wallet dan QRIS saat ini masih berupa pilihan tampilan dan belum terhubung ke pemrosesan pembayaran otomatis.
+            <p class="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
+              Catatan: Pembayaran akan diproses setelah pesanan dibuat.
             </p>
           </section>
         </div>
@@ -446,8 +449,7 @@
               </div>
               <div class="flex justify-between text-ruang-muted">
                 <span>Ongkos kirim</span>
-                <span :class="shippingCost === 0 && subtotal > 0 ? 'font-bold text-green-700' : ''"
-                      x-text="shippingCost === 0 ? 'Gratis' : formatRupiah(shippingCost)"></span>
+                <span x-text="shipping.option ? formatRupiah(shippingCost) : 'Pilih layanan'"></span>
               </div>
               <div class="flex justify-between text-ruang-muted">
                 <span>Biaya layanan</span>
@@ -461,9 +463,6 @@
 
               <p x-show="subtotal > 0 && subtotal < 750000" class="rounded-lg bg-ruang-bg px-3 py-2 text-xs text-ruang-muted">
                 Belanja <strong class="text-ruang-dark" x-text="formatRupiah(750000 - subtotal)"></strong> lagi untuk mendapatkan <strong class="text-green-700">Gratis Ongkir</strong>.
-              </p>
-              <p x-show="subtotal >= 750000" class="rounded-lg bg-green-50 px-3 py-2 text-xs font-medium text-green-700">
-                Gratis ongkir diterapkan untuk pesanan minimal Rp750.000.
               </p>
             </div>
 
@@ -493,29 +492,21 @@
     return {
       products,
       items: [],
-      buyer: {
-        name: initialCustomer.name || '',
-        email: initialCustomer.email || '',
-        phone: initialCustomer.phone || ''
-      },
+      buyer: { name: initialCustomer.name || '', email: initialCustomer.email || '', phone: initialCustomer.phone || '' },
       shipping: {
-        label: 'Rumah',
-        sameAsBuyer: true,
-        recipientName: '',
-        recipientPhone: '',
-        province: '',
-        city: '',
-        district: '',
-        subdistrict: '',
-        postalCode: '',
-        street: initialCustomer.address || '',
-        landmark: ''
+        label: 'Rumah', sameAsBuyer: true, recipientName: '', recipientPhone: '',
+        street: initialCustomer.address || '', landmark: '',
+        destination: null,   // {id, label, ...} dari Search Destination
+        option: null         // {courier, service, cost, etd}
       },
-      paymentMethod: 'QRIS',
+      destinationQuery: '', destinationResults: [], searchingDestination: false, destinationError: '',
+      shippingOptions: [], loadingOptions: false, optionsError: '',
+      payment: { method: null },
       termsAccepted: false,
       submitting: false,
       message: '',
       orderResult: null,
+
       init() {
         try {
           const saved = JSON.parse(localStorage.getItem('ruang_bag') || '[]');
@@ -525,9 +516,29 @@
           this.message = 'Tas belanja tidak dapat dibaca. Kembali ke toko dan coba lagi.';
         }
       },
-      product(item) {
-        return this.products[item.product_id] || null;
+
+      /* ---- helper request (CSRF + JSON + pesan error seragam) ---- */
+      async request(url, options = {}) {
+        const response = await fetch(url, {
+          credentials: 'same-origin',
+          ...options,
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            ...(options.headers || {})
+          }
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const validationMessage = result.errors ? Object.values(result.errors).flat()[0] : null;
+          throw new Error(validationMessage || result.message || 'Permintaan gagal.');
+        }
+        return result;
       },
+
+      /* ---- keranjang ---- */
+      product(item) { return this.products[item.product_id] || null; },
       itemError(item) {
         const product = this.product(item);
         if (!product) return 'Produk sudah tidak tersedia. Hapus item ini untuk melanjutkan.';
@@ -535,99 +546,122 @@
         return '';
       },
       saveBag() {
-        try {
-          localStorage.setItem('ruang_bag', JSON.stringify(this.items));
-        } catch (error) {
-          this.message = 'Tas belanja tidak dapat disimpan di browser ini.';
-        }
+        try { localStorage.setItem('ruang_bag', JSON.stringify(this.items)); }
+        catch (error) { this.message = 'Tas belanja tidak dapat disimpan di browser ini.'; }
       },
       changeQuantity(index, delta) {
-        const nextQuantity = Number(this.items[index].qty) + delta;
-        if (nextQuantity < 1) {
-          this.removeItem(index);
-          return;
-        }
-        this.items[index].qty = nextQuantity;
+        const next = Number(this.items[index].qty) + delta;
+        if (next < 1) return this.removeItem(index);
+        this.items[index].qty = next;
         this.saveBag();
+        this.loadShippingOptions();   // berat berubah -> hitung ulang ongkir
       },
       removeItem(index) {
         this.items.splice(index, 1);
         this.saveBag();
+        this.loadShippingOptions();
       },
-      get totalQuantity() {
-        return this.items.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+      get totalQuantity() { return this.items.reduce((sum, item) => sum + Number(item.qty || 0), 0); },
+      get subtotal() { return this.items.reduce((sum, item) => sum + ((this.product(item)?.price || 0) * item.qty), 0); },
+      get shippingCost() { return this.shipping.option ? Number(this.shipping.option.cost) : 0; },
+
+      /* ---- tujuan & ongkir ---- */
+      isSelectedOption(opt) {
+        return !!this.shipping.option && this.shipping.option.courier === opt.courier && this.shipping.option.service === opt.service;
       },
-      get subtotal() {
-        return this.items.reduce((sum, item) => sum + ((this.product(item)?.price || 0) * item.qty), 0);
+      async searchDestination() {
+        const q = this.destinationQuery.trim();
+        // Pengguna mengetik ulang -> pilihan sebelumnya tidak berlaku
+        if (this.shipping.destination && q !== this.shipping.destination.label) {
+          this.shipping.destination = null; this.shipping.option = null; this.shippingOptions = [];
+        }
+        this.destinationError = '';
+        if (q.length < 3) { this.destinationResults = []; return; }
+        this.searchingDestination = true;
+        try {
+          const result = await this.request(`{{ route('customer.shipping.destinations') }}?keyword=${encodeURIComponent(q)}`);
+          this.destinationResults = result.data || [];
+          if (!this.destinationResults.length) this.destinationError = 'Lokasi tidak ditemukan. Coba nama kelurahan, kecamatan, atau kode pos.';
+        } catch (error) {
+          this.destinationError = error.message;
+        } finally {
+          this.searchingDestination = false;
+        }
       },
-      get shippingCost() {
-        return this.subtotal >= 750000 ? 0 : (this.subtotal > 0 ? 20000 : 0);
+      selectDestination(destination) {
+        this.shipping.destination = destination;
+        this.destinationQuery = destination.label;
+        this.destinationResults = [];
+        this.loadShippingOptions();
       },
+      async loadShippingOptions() {
+        this.shipping.option = null; this.shippingOptions = []; this.optionsError = '';
+        if (!this.shipping.destination || !this.items.length) return;
+        this.loadingOptions = true;
+        try {
+          const result = await this.request('{{ route('customer.shipping.options') }}', {
+            method: 'POST',
+            body: JSON.stringify({
+              destination_id: this.shipping.destination.id,
+              items: this.items.map(i => ({ product_id: i.product_id, quantity: i.qty }))
+            })
+          });
+          this.shippingOptions = result.options || [];
+          if (!this.shippingOptions.length) this.optionsError = 'Belum ada layanan pengiriman untuk tujuan ini.';
+        } catch (error) {
+          this.optionsError = error.message;
+        } finally {
+          this.loadingOptions = false;
+        }
+      },
+
+      /* ---- alamat ---- */
       get activeRecipientPhone() {
-        return (!this.shipping.sameAsBuyer && this.shipping.recipientPhone.trim())
-          ? this.shipping.recipientPhone.trim()
-          : this.buyer.phone.trim();
+        const raw = (!this.shipping.sameAsBuyer && this.shipping.recipientPhone.trim()) ? this.shipping.recipientPhone : this.buyer.phone;
+        return raw.replace(/[\s-]/g, '');   // RajaOngkir: diawali 0/62, tanpa spasi atau +
+      },
+      get streetAddress() {
+        const landmark = this.shipping.landmark.trim();
+        return this.shipping.street.trim() + (landmark ? ` (Patokan: ${landmark})` : '');
       },
       get formattedAddressPreview() {
-        const parts = [
-          this.shipping.street.trim(),
-          this.shipping.subdistrict.trim() ? `Kel. ${this.shipping.subdistrict.trim()}` : '',
-          this.shipping.district.trim() ? `Kec. ${this.shipping.district.trim()}` : '',
-          this.shipping.city.trim(),
-          this.shipping.province.trim(),
-          this.shipping.postalCode.trim()
-        ].filter(Boolean);
-
-        if (parts.length === 0) return '';
-
+        const d = this.shipping.destination;
+        if (!d || !this.shipping.street.trim()) return '';
         const recipient = (!this.shipping.sameAsBuyer && this.shipping.recipientName.trim())
-          ? `${this.shipping.recipientName.trim()} (${this.activeRecipientPhone})`
-          : '';
-        const prefix = `[${this.shipping.label}]${recipient ? ' Penerima: ' + recipient + ' — ' : ' '}`;
-        const landmark = this.shipping.landmark.trim() ? ` (Patokan: ${this.shipping.landmark.trim()})` : '';
-        return `${prefix}${parts.join(', ')}${landmark}`;
+          ? ` Penerima: ${this.shipping.recipientName.trim()} (${this.activeRecipientPhone}) — ` : ' ';
+        return `[${this.shipping.label}]${recipient}${this.streetAddress}, ${d.label}`;
       },
       get canSubmit() {
-        return this.items.length > 0 && this.items.every(item => !this.itemError(item));
+        return this.items.length > 0
+          && this.items.every(item => !this.itemError(item))
+          && !!this.shipping.destination && !!this.shipping.option;
       },
+
+      /* ---- submit ---- */
       async submitOrder() {
         if (this.submitting || !this.canSubmit) return;
         this.submitting = true;
         this.message = '';
         try {
-          const response = await fetch('{{ route('customer.orders.store') }}', {
+          const result = await this.request('{{ route('customer.orders.store') }}', {
             method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-              'Accept': 'application/json',
-              'Content-Type': 'application/json',
-              'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            },
             body: JSON.stringify({
-              items: this.items.map(item => ({
-                product_id: item.product_id,
-                quantity: item.qty,
-                size: item.size,
-                color: item.color
-              })),
-              buyer: {
-                name: this.buyer.name.trim(),
-                email: this.buyer.email.trim() || null
-              },
+              items: this.items.map(item => ({ product_id: item.product_id, quantity: item.qty, size: item.size, color: item.color })),
+              buyer: { name: this.buyer.name.trim(), email: this.buyer.email.trim() || null },
               shipping: {
                 phone: this.activeRecipientPhone,
-                city: `${this.shipping.city.trim()}, ${this.shipping.province.trim()}`,
-                address: this.formattedAddressPreview
+                recipient_name: this.shipping.sameAsBuyer ? this.buyer.name.trim() : this.shipping.recipientName.trim(),
+                destination_id: this.shipping.destination.id,
+                destination_label: this.shipping.destination.label,
+                address: this.streetAddress,
+                courier: this.shipping.option.courier,
+                service: this.shipping.option.service
               },
-              payment_method: this.paymentMethod,
+              payment_type: this.payment.method?.payment_type || null,
+              channel_code: this.payment.method?.bank_code || null,
               terms_accepted: this.termsAccepted
             })
           });
-          const result = await response.json();
-          if (!response.ok) {
-            const validationMessage = result.errors ? Object.values(result.errors).flat()[0] : null;
-            throw new Error(validationMessage || result.message || 'Pesanan gagal dibuat.');
-          }
           this.orderResult = result;
           this.items = [];
           localStorage.removeItem('ruang_bag');
@@ -639,9 +673,6 @@
       }
     };
   }
-
-  function formatRupiah(amount) {
-    return 'Rp' + Number(amount).toLocaleString('id-ID');
-  }
+  function formatRupiah(amount) { return 'Rp' + Number(amount).toLocaleString('id-ID'); }
 </script>
 @endsection
