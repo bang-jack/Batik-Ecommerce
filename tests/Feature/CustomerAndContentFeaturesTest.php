@@ -7,6 +7,7 @@ use App\Models\Banner;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Testimonial;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -76,7 +77,7 @@ class CustomerAndContentFeaturesTest extends TestCase
         $this->assertDatabaseMissing('banners', ['id' => $banner->id]);
     }
 
-    public function test_customer_can_edit_profile_track_only_their_order_and_admin_can_manage_tracking(): void
+    public function test_customer_can_track_their_order_and_admin_can_update_status_without_manual_tracking_input(): void
     {
         $customer = $this->customer();
         $otherCustomer = $this->customer(['email' => 'other@example.test']);
@@ -98,13 +99,20 @@ class CustomerAndContentFeaturesTest extends TestCase
             ->assertOk()->assertSee($order->order_number);
         $this->get(route('customer.orders.show', $otherOrder))->assertNotFound();
 
-        $this->put(route('admin.orders.update', $order), [
+        $admin = User::factory()->create();
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.orders.index'))
+            ->assertOk()
+            ->assertDontSee('name="tracking_number"', false);
+        $this->put(route('admin.orders.update', $order), ['status' => 'shipped'])->assertRedirect();
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
             'status' => 'shipped',
-            'tracking_number' => 'JNE12345',
-        ])->assertRedirect();
+            'tracking_number' => null,
+        ]);
         $this->actingAs($customer, 'customer')
             ->get(route('customer.orders.show', $order))
-            ->assertSee('JNE12345');
+            ->assertSee($order->order_number);
 
         $this->get(route('admin.customers.index'))->assertOk()->assertSee($customer->email);
         $this->get(route('admin.customers.show', $customer))

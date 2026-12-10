@@ -31,6 +31,7 @@ class AdminController extends Controller
         $selectedMonth = isset($validated['month']) ? (int) $validated['month'] : null;
         $periodExpression = $this->orderChartPeriodExpression($selectedMonth !== null);
         $periodTotals = Order::query()
+            ->where('status', '!=', 'cancelled')
             ->whereYear('created_at', $selectedYear)
             ->when($selectedMonth !== null, fn ($query) => $query->whereMonth('created_at', $selectedMonth))
             ->selectRaw("{$periodExpression} as period, SUM(total_amount) as total")
@@ -65,6 +66,10 @@ class AdminController extends Controller
 
         return view('admin.index', [
             'newOrdersCount' => Order::where('status', 'pending')->count(),
+            'monthlyOrderValue' => Order::query()
+                ->where('status', '!=', 'cancelled')
+                ->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])
+                ->sum('total_amount'),
             'lowStockCount' => Product::where('is_active', true)
                 ->whereColumn('stock', '<=', 'low_stock_threshold')
                 ->count(),

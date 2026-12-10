@@ -20,6 +20,7 @@ class AdminDashboardOrderChartTest extends TestCase
         $month = (int) now()->month;
         $targetDate = Carbon::createFromDate($year, $month, 1);
         $this->createOrder('ORD-CHART-TARGET', 120000, $targetDate);
+        $this->createOrder('ORD-CHART-CANCELLED', 80000, $targetDate, 'cancelled');
         $this->createOrder(
             'ORD-CHART-OTHER-MONTH',
             200000,
@@ -36,6 +37,7 @@ class AdminDashboardOrderChartTest extends TestCase
             ->assertSee('name="year"', false)
             ->assertSee('name="month"', false)
             ->assertSee('Rp 120.000')
+            ->assertSee('Nilai Pesanan Bulan Ini')
             ->assertSee('"label":"' . $targetDate->day . '","total":120000', false);
     }
 
@@ -57,12 +59,33 @@ class AdminDashboardOrderChartTest extends TestCase
             ->assertSee('"label":"Januari","total":0', false);
     }
 
-    private function createOrder(string $orderNumber, int $total, Carbon $createdAt): void
+    public function test_monthly_order_value_includes_all_non_cancelled_orders(): void
+    {
+        $this->actingAs(User::factory()->create(), 'admin');
+        $createdAt = Carbon::now()->startOfMonth();
+
+        for ($number = 1; $number <= 10; $number++) {
+            $this->createOrder('ORD-MONTHLY-' . $number, 10000, $createdAt);
+        }
+        $this->createOrder('ORD-MONTHLY-CANCELLED', 50000, $createdAt, 'cancelled');
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Nilai Pesanan Bulan Ini')
+            ->assertSee('Rp 100.000');
+    }
+
+    private function createOrder(
+        string $orderNumber,
+        int $total,
+        Carbon $createdAt,
+        string $status = 'pending'
+    ): void
     {
         $order = Order::create([
             'order_number' => $orderNumber,
             'customer_name' => 'Pelanggan Uji',
-            'status' => 'pending',
+            'status' => $status,
             'subtotal' => $total,
             'shipping_cost' => 0,
             'total_amount' => $total,

@@ -20,17 +20,10 @@ class AdminOrderController extends Controller
     {
         $data = $request->validate([
             'status' => ['required', 'string', 'in:pending,processing,shipped,completed,cancelled'],
-            'tracking_number' => ['nullable', 'string', 'max:100'],
         ]);
 
-        if ($data['status'] === 'shipped' && ! $data['tracking_number']) {
-            return back()->withErrors([
-                'tracking_number' => 'Nomor resi wajib diisi sebelum pesanan ditandai dikirim.',
-            ]);
-        }
-
         $order->update([
-            ...$data,
+            'status' => $data['status'],
             'shipped_at' => $data['status'] === 'shipped'
                 ? ($order->shipped_at ?? now())
                 : $order->shipped_at,

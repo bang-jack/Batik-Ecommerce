@@ -3,7 +3,7 @@
 @section('page-title', 'Pesanan')
 
 @section('content')
-  <div class="title-wrapper pt-30 mb-20"><h2>Pesanan</h2><p class="text-muted mb-0">Perbarui status pesanan dan nomor resi pengiriman.</p></div>
+  <div class="title-wrapper pt-30 mb-20"><h2>Pesanan</h2><p class="text-muted mb-0">Perbarui status pesanan.</p></div>
   @if(session('status'))<div class="alert alert-success">{{ session('status') }}</div>@endif
   @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
   <div class="card-style mb-30">
@@ -28,7 +28,6 @@
                     <option value="{{ $status }}" @selected($order->status === $status)>{{ ucfirst($status) }}</option>
                   @endforeach
                 </select>
-                <input name="tracking_number" class="form-control form-control-sm" value="{{ $order->tracking_number }}" placeholder="Nomor resi (wajib saat dikirim)">
                 <button class="main-btn primary-btn btn-hover btn-sm" type="submit">Simpan</button>
               </form>
             </td>

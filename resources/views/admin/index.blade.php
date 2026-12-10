@@ -9,7 +9,6 @@
         'stock' => (int) $product->stock,
         'threshold' => (int) $product->low_stock_threshold,
     ])->values();
-    $recentTotalAmount = $recentOrders->sum(fn ($order) => (float) $order->total_amount);
   @endphp
 
   <style>
@@ -310,10 +309,10 @@
         <div class="dashboard-stat-card mb-30">
           <div class="dashboard-stat-icon green"><i class="lni lni-dollar"></i></div>
           <div class="dashboard-stat-content">
-            <h6>Nilai Terbaru</h6>
-            <h3>Rp {{ number_format($recentTotalAmount, 0, ',', '.') }}</h3>
+            <h6>Nilai Pesanan Bulan Ini</h6>
+            <h3>Rp {{ number_format((float) $monthlyOrderValue, 0, ',', '.') }}</h3>
             <a href="{{ route('admin.orders.index') }}" class="dashboard-stat-meta up">
-              <i class="lni lni-arrow-up"></i> <span>Pesanan terbaru</span>
+              <i class="lni lni-arrow-up"></i> <span>Tidak termasuk pesanan batal</span>
             </a>
           </div>
         </div>
