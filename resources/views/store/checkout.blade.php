@@ -61,6 +61,8 @@
         <p class="mt-4 text-xs font-bold uppercase tracking-wider text-green-700">Pesanan berhasil dibuat</p>
         <h2 class="mt-1 text-2xl font-black tracking-tight" x-text="orderResult.order_number"></h2>
         <p class="mt-2 text-sm text-ruang-muted">Terima kasih! Pesananmu sedang kami proses dan konfirmasi akan dikirim ke kontak yang terdaftar.</p>
+        <p x-show="orderResult.payment_error" x-text="orderResult.payment_error"
+            class="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-800"></p>
 
         <div class="mt-6 space-y-2.5 rounded-xl bg-ruang-bg p-4 text-sm">
           <div class="flex items-center justify-between">
@@ -663,6 +665,7 @@
             })
           });
           this.orderResult = result;
+          if (result.payment) { window.location.href = result.order_url; return; }   // langsung ke instruksi bayar
           this.items = [];
           localStorage.removeItem('ruang_bag');
         } catch (error) {

@@ -57,6 +57,7 @@
         </form>
         @endif
         @foreach($order->payments as $payment)<p class="text-xs text-ruang-muted mt-2">Pembayaran: {{ $payment->method }} &middot; {{ ucfirst($payment->status) }}</p>@endforeach
+        @include('customer.orders._payment')
 
         @if(in_array($order->status, ['shipped', 'delivered', 'completed', 'done'], true))
           <section class="mt-6 border-t border-ruang-border pt-6">
