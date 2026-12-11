@@ -12,7 +12,8 @@ class AdminOrderController extends Controller
     public function index(): View
     {
         return view('admin.orders.index', [
-            'orders' => Order::withCount('items')->with('payment')->latest()->paginate(15),
+            'orders' => Order::withCount('items')->with('payment')->latest()->paginate(15)
+            ->withExists(['payments as is_paid' => fn ($q) => $q->where('status', 'paid')]),
         ]);
     }
 
@@ -27,6 +28,19 @@ class AdminOrderController extends Controller
             return back()->withErrors([
                 'tracking_number' => 'Nomor resi wajib diisi sebelum pesanan ditandai dikirim.',
             ]);
+        }
+
+        $new = $request->validated()['status'];
+
+        if (in_array($new, ['processing', 'shipped', 'completed'], true)
+            && ! $order->payments()->where('status', 'paid')->exists()) {
+            return back()->withErrors(['status' => 'Pesanan belum dibayar.']);
+        }
+
+        if ($new === 'cancelled') {
+            app(\App\Services\OrderCanceller::class)->cancel($order, 'Dibatalkan oleh admin');
+
+            return back()->with('success', 'Pesanan dibatalkan.');
         }
 
         $order->update([
