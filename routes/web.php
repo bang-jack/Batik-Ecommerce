@@ -7,14 +7,17 @@ use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminCustomerController;
 use App\Http\Controllers\AdminOrderController;
+use App\Http\Controllers\AdminPaymentController;
 use App\Http\Controllers\AdminProductController;
 use App\Http\Controllers\AdminTestimonialController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\CustomerFeedbackController;
 use App\Http\Controllers\CustomerOrderController;
+use App\Http\Controllers\CustomerPaymentController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\PagesController;
+use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\StoreController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -46,10 +49,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth:customer')->name('customer.')->group(function () {
     // Route::get('index', PagesController::class)->name('index');
     Route::get('/checkout', [CustomerOrderController::class, 'checkout'])->name('checkout');
-    Route::post('/checkout/orders', [CustomerOrderController::class, 'store'])->name('orders.store');
+    // Route::post('/checkout/orders', [CustomerOrderController::class, 'store'])->name('orders.store');
     Route::get('/akun/profil', [CustomerPortalController::class, 'profile'])->name('profile');
     Route::put('/akun/profil', [CustomerPortalController::class, 'updateProfile'])->name('profile.update');
-    Route::get('/akun/pesanan', [CustomerPortalController::class, 'orders'])->name('orders.index');
+    // Route::get('/akun/pesanan', [CustomerPortalController::class, 'orders'])->name('orders.index');
     Route::get('/akun/pesanan/{order}', [CustomerPortalController::class, 'showOrder'])->name('orders.show');
     Route::post('/akun/testimoni', [CustomerFeedbackController::class, 'store'])->name('testimonials.store');
     Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
@@ -65,6 +68,16 @@ Route::middleware('auth:customer')->name('customer.')->group(function () {
     Route::post('/orders', [CustomerOrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}', [CustomerOrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/cancel', [CustomerOrderController::class, 'cancel'])->name('orders.cancel');
+
+    // di dalam grup customer yang sudah ada:
+    Route::post('orders/{order}/payments', [CustomerPaymentController::class, 'store'])->name('orders.payments.store');
+    Route::post('orders/{order}/payments/{payment}/refresh', [CustomerPaymentController::class, 'refresh'])
+        ->middleware('throttle:10,1')->name('orders.payments.refresh');
+
+    // Route::post('/orders/{order}/payments', [CustomerPaymentController::class, 'store'])->name('orders.payments.store');
+    // Route::post('/orders/{order}/payments/{payment}/refresh', [CustomerPaymentController::class, 'refresh'])
+    //     ->middleware('throttle:10,1')->name('orders.payments.refresh');
+
 
 });
 
@@ -95,6 +108,9 @@ Route::prefix('admin')->
 
             // PAYMENTS / TRANSACTION
             Route::get('/payments', [AdminController::class, 'payments'])->name('payments.index');
+            Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
+            Route::post('/payments/{payment}/sync', [AdminPaymentController::class, 'sync'])
+                ->middleware('throttle:20,1')->name('payments.sync');
 
             // CATEGORIES
             Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
@@ -136,3 +152,6 @@ Route::prefix('admin')->
     });
 
 // Route::middleware('auth')->get('index', PagesController::class)->name('index');
+
+Route::post('/payment/callback', PaymentCallbackController::class)
+    ->middleware('throttle:300,1')->name('payment.callback');
