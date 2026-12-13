@@ -156,7 +156,7 @@ class PaymentManager
             ],
             'items'            => $items,
             'callback_url'     => route('payment.callback'),
-            'callback_API_KEY' => config('rajaongkir.callback_api_key'),
+            'callback_api_key' => config('rajaongkir.callback_api_key'),
         ];
 
         if ($payment->method === 'va') {

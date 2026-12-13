@@ -53,7 +53,7 @@ Route::middleware('auth:customer')->name('customer.')->group(function () {
     Route::get('/akun/profil', [CustomerPortalController::class, 'profile'])->name('profile');
     Route::put('/akun/profil', [CustomerPortalController::class, 'updateProfile'])->name('profile.update');
     // Route::get('/akun/pesanan', [CustomerPortalController::class, 'orders'])->name('orders.index');
-    Route::get('/akun/pesanan/{order}', [CustomerPortalController::class, 'showOrder'])->name('orders.show');
+    // Route::get('/akun/pesanan/{order}', [CustomerPortalController::class, 'showOrder'])->name('orders.show');
     Route::post('/akun/testimoni', [CustomerFeedbackController::class, 'store'])->name('testimonials.store');
     Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
     // Put customer-only pages/actions here, e.g. checkout or order history
