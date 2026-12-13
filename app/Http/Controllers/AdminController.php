@@ -119,22 +119,6 @@ class AdminController extends Controller
         );
     }
 
-    public function payments(): View
-    {
-        return $this->listing(
-            'Pembayaran',
-            'Daftar transaksi pembayaran.',
-            Payment::with('order')->latest()->paginate(15),
-            [
-                'Pesanan' => 'order.order_number',
-                'Metode' => 'method',
-                'Jumlah' => 'amount',
-                'Status' => 'status',
-                'Dibayar' => 'paid_at',
-            ]
-        );
-    }
-
     public function products(): View
     {
         return view('admin.products.index', [

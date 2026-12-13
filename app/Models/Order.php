@@ -65,4 +65,16 @@ class Order extends Model
     {
         return $this->hasMany(Payment::class);
     }
+
+    public function paymentDeadline(): \Illuminate\Support\Carbon
+    {
+        return ($this->placed_at ?? $this->created_at)->copy()
+            ->addHours(config('shop.payment_window_hours', 24));
+    }
+
+    public function notificationEmail(): ?string
+    {
+        return $this->customer_email ?: $this->customer?->email;
+    }
+
 }

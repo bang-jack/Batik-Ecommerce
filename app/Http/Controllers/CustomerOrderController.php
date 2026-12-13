@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Services\OrderCanceller;
+use App\Services\PaymentManager;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -28,7 +29,8 @@ class CustomerOrderController extends Controller
 {
     public function __construct(
         private PaymentService $payment_service,
-        private ShippingService $shipping_service
+        private ShippingService $shipping_service,
+        private PaymentManager $payments
     ) {}
 
     private function customer(): Customer
@@ -249,15 +251,6 @@ class CustomerOrderController extends Controller
                 $products->get($productId)->decrement('stock', $quantity);
             }
 
-            if (! empty($validated['payment_type'])) {
-                Payment::create([
-                    'order_id' => $order->id,
-                    'method'   => $validated['payment_type'],
-                    'amount'   => $order->total_amount,
-                    'status'   => 'pending',
-                ]);
-            }
-
             return $order;
         }, 3);
 
@@ -274,13 +267,28 @@ class CustomerOrderController extends Controller
             }
         }
 
+        $payment = null;
+        $paymentError = null;
+
+        if (! empty($validated['payment_type'])) {
+            try {
+                $payment = $this->payments->initiate($order, $validated['payment_type'], $validated['channel_code'] ?? null);
+            } catch (ValidationException $e) {
+                $paymentError = collect($e->errors())->flatten()->first();
+            } catch (Throwable $e) {
+                report($e);
+                $paymentError = 'Pembayaran belum dapat dibuat. Anda dapat membayar dari halaman pesanan.';
+            }
+        }
+
         return response()->json([
-            'message'        => 'Pesanan berhasil dibuat.',
-            'order_number'   => $order->order_number,
-            'total_amount'   => (float) $order->total_amount,
-            'shipping_cost'  => (float) $order->shipping_cost,
-            'payment_method' => $validated['payment_type'] ?? null,
-            'order_url'      => route('customer.orders.show', $order),
+            'message'       => 'Pesanan berhasil dibuat.',
+            'order_number'  => $order->order_number,
+            'total_amount'  => (float) $order->total_amount,
+            'shipping_cost' => (float) $order->shipping_cost,
+            'payment'       => $payment ? ['method' => $payment->method, 'status' => $payment->status] : null,
+            'payment_error' => $paymentError,   // order tetap tersimpan; bayar nanti dari halaman pesanan
+            'order_url'     => route('customer.orders.show', $order),
         ], 201);
     }
 
@@ -297,12 +305,15 @@ class CustomerOrderController extends Controller
         return view('customer.orders.index', compact('orders'));   // sesuaikan nama view
     }
 
-    public function show(Order $order): View
+    public function show(Order $order, PaymentManager $payments): View
     {
         $this->authorizeOrder($order);
-        $order->loadMissing(['items', 'payments']);
+        $order->load(['items', 'payments']);
 
-        return view('customer.orders.show', compact('order'));     // sesuaikan nama view
+        $methods = $order->status === 'pending' ? rescue(fn () => $payments->methods(), [], true) : [];
+
+        return view('customer.orders.show', compact('order', 'methods'));
+
     }
 
     /* ------------------------------------------------------------ Cancel order */

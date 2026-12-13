@@ -5,7 +5,7 @@
 @section('content')
   @php
     $statusMap = [
-      'pending' => ['label' => 'Menunggu Konfirmasi', 'class' => 'bg-amber-50 text-amber-800 border-amber-200'],
+      'pending' => ['label' => 'Menunggu Pembayaran', 'class' => 'bg-amber-50 text-amber-800 border-amber-200'],
       'processing' => ['label' => 'Sedang Diproses', 'class' => 'bg-blue-50 text-blue-800 border-blue-200'],
       'shipped' => ['label' => 'Dalam Pengiriman', 'class' => 'bg-indigo-50 text-indigo-800 border-indigo-200'],
       'delivered' => ['label' => 'Diterima', 'class' => 'bg-emerald-50 text-emerald-800 border-emerald-200'],
@@ -57,6 +57,7 @@
         </form>
         @endif
         @foreach($order->payments as $payment)<p class="text-xs text-ruang-muted mt-2">Pembayaran: {{ $payment->method }} &middot; {{ ucfirst($payment->status) }}</p>@endforeach
+        @include('customer.orders._payment')
 
         @if(in_array($order->status, ['shipped', 'delivered', 'completed', 'done'], true))
           <section class="mt-6 border-t border-ruang-border pt-6">

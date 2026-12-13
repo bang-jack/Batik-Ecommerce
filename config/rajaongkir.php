@@ -4,6 +4,7 @@
         'payment' => [
             'base_url' => env('RAJAONGKIR_PAYMENT_BASE_URL'),
             'api_key' => env('RAJAONGKIR_API_KEY'),
+            'pay_page_url' => env('RAJAONGKIR_PAY_PAGE_URL', 'https://pay-sandbox.komerce.id'),
         ],
 
         'shipping' => [
@@ -24,4 +25,5 @@
             'email' => env('STORE_ORIGIN_EMAIL'),
             'pin_point' => env('STORE_ORIGIN_PIN_POINT'),
         ],
+
     ];
