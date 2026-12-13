@@ -229,7 +229,7 @@
           </section>
 
           {{-- 03 / Pembayaran --}}
-          <section class="rounded-2xl border border-ruang-border bg-white p-5 shadow-xs sm:p-7">
+          <section hidden class="rounded-2xl border border-ruang-border bg-white p-5 shadow-xs sm:p-7">
             <div class="mb-5 border-b border-ruang-border pb-4">
               <p class="text-xs font-bold uppercase tracking-wider text-ruang-accent">03 / Pembayaran</p>
               <h2 class="mt-1 text-lg font-black sm:text-xl">Pilih metode pembayaran</h2>
