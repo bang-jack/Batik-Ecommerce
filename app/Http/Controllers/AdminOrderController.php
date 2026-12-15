@@ -12,8 +12,10 @@ class AdminOrderController extends Controller
     public function index(): View
     {
         return view('admin.orders.index', [
-            'orders' => Order::withCount('items')->with('payment')->latest()->paginate(15)
-            ->withExists(['payments as is_paid' => fn ($q) => $q->where('status', 'paid')]),
+            'orders' => Order::withCount('items')->with('payment')
+            ->withExists(['payments as is_paid' => fn ($q) => $q->where('status', 'paid')])
+            ->latest()
+            ->paginate(15),
         ]);
     }
 
