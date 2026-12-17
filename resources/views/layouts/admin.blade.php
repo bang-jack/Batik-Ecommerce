@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <title>@yield('page-title', 'Dashboard') | Batik Admin</title>
+    <title>@yield('page-title', 'Dashboard') | Admin Ruang</title>
     <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/lineicons.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/materialdesignicons.min.css') }}" />
@@ -178,7 +178,7 @@
       <div class="navbar-logo">
         <a href="{{ route('admin.dashboard') }}" class="fw-bold">
           <span class="brand-badge"><i class="lni lni-layers"></i></span>
-          <span>Batik<span style="color: #365cf5;">Admin</span></span>
+          <span>Admin<span style="color: #365cf5;">Ruang    </span></span>
         </a>
       </div>
       <nav class="sidebar-nav" aria-label="Navigasi admin">
@@ -265,10 +265,13 @@
           </li>
 
           <li class="nav-item mt-2">
-            <a href="{{ route('index') }}" class="sidebar-logout">
-              <span class="icon"><i class="lni lni-exit"></i></span>
-              <span class="text">Lihat Toko / Keluar</span>
-            </a>
+            <form action="{{ route('admin.logout') }}" class="sidebar-logout" method="POST">
+                @csrf
+                <button type="submit" style="background: none; border: none; padding: 0; color: inherit; font: inherit; cursor: pointer; display: flex; align-items: center; width: 100%;">
+                    <span class="icon"><i class="lni lni-exit"></i></span>
+                    <span class="text">Lihat Toko / Keluar</span>
+                </button>
+            </form>
           </li>
         </ul>
       </nav>

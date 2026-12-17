@@ -38,7 +38,7 @@ class WelcomeCustomerMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Selamat bergabung dengan Jejak, {$this->customerName()}",
+            subject: "Selamat bergabung dengan Ruang, {$this->customerName()}",
         );
     }
 

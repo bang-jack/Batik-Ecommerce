@@ -146,7 +146,7 @@ Route::prefix('admin')->
             Route::get('/admins', [AdminController::class, 'admins'])->name('admins.index');
             Route::get('/profile', [AdminController::class, 'profile'])->name('profile');
             Route::get('/password', [AdminController::class, 'password'])->name('password');
-
+            Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
         });
 
     });
