@@ -1,10 +1,12 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Mail\PaymentReceivedMail;
 use App\Services\PaymentManager;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 class PaymentCallbackController extends Controller
@@ -36,6 +38,19 @@ class PaymentCallbackController extends Controller
             report($e);
 
             return response('Error', 500);   // gateway boleh mencoba lagi
+        }
+
+        $order = $payment->order;
+
+        if ($payment) {
+            try {
+                Mail::to($order->customer_email)->queue(new PaymentReceivedMail($payment));
+            } catch (Throwable $e) {
+                Log::warning('Order confirmation email could not be queued', [
+                    'order_id' => $order->id,
+                    'message'  => $e->getMessage(),
+                ]);
+            }
         }
 
         return response('OK', 200);

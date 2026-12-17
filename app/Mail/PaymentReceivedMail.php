@@ -38,7 +38,7 @@ class PaymentReceivedMail extends Mailable
      */
     public function content(): Content
     {
-        return new Content(markdown: 'emails.payment-received', with: [
+        return new Content(markdown: 'customer.mails.payment-received', with: [
             'order'    => $this->payment->order,
             'payment'  => $this->payment,
             'orderUrl' => route('customer.orders.show', $this->payment->order),

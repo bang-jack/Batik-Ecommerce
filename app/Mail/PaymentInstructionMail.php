@@ -38,7 +38,7 @@ class PaymentInstructionMail extends Mailable
      */
     public function content(): Content
     {
-        return new Content(markdown: 'emails.payment-instruction', with: [
+        return new Content(markdown: 'customer.mails.payment-instruction', with: [
             'order'    => $this->payment->order,
             'payment'  => $this->payment,
             'orderUrl' => route('customer.orders.show', $this->payment->order),

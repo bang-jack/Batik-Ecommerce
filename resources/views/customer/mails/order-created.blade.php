@@ -95,7 +95,7 @@
     @endif
 
     <p>
-        <a href="{{ url('/akun/pesanan/' . $order->id) }}">
+        <a href="{{ url('/orders/' . $order->id) }}">
             Lihat Detail Pesanan
         </a>
     </p>

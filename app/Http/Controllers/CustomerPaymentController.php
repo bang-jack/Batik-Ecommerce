@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\PaymentInstructionMail;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Services\PaymentManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 class CustomerPaymentController extends Controller
@@ -31,6 +34,17 @@ class CustomerPaymentController extends Controller
         [$type, $channel] = explode(':', $data['method'], 2);
 
         $this->payments->initiate($order, $type, $channel ?: null);   // ValidationException -> kembali dengan pesan
+
+        if ($order->customer_email) {
+            try {
+                Mail::to($order->customer_email)->queue(new PaymentInstructionMail($order->payment));
+            } catch (Throwable $e) {
+                Log::warning('Order confirmation email could not be queued', [
+                    'order_id' => $order->id,
+                    'message'  => $e->getMessage(),
+                ]);
+            }
+        }
 
         return back()->with('success', 'Instruksi pembayaran telah dibuat dan dikirim ke email Anda.');
     }
